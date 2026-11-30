@@ -70,7 +70,7 @@
 {% block scripts %}
 <script>
     // Load States into registration dropdown
-    fetch('/api/locations/states')
+    fetch('/api/states')
         .then(res => res.json())
         .then(states => {
             const stateSelect = document.getElementById('reg-state');
@@ -91,7 +91,7 @@
             return;
         }
         distSelect.innerHTML = '<option value="">Loading districts...</option>';
-        fetch(`/api/locations/districts?state=${encodeURIComponent(state)}`)
+        fetch(`/api/districts?state=${encodeURIComponent(state)}`)
             .then(res => res.json())
             .then(districts => {
                 distSelect.innerHTML = '<option value="">Select District</option>';
