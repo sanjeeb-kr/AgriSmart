@@ -75,10 +75,14 @@ def get_feature_schema(module_name: str) -> Optional[Dict[str, Any]]:
 
 
 # ------------------------------------------------------------------------------
-# Task 3: Crop Recommendation Inference Pipeline
+# Task 3: Crop Recommendation Inference Pipeline (v2 - Agronomic Family)
 # ------------------------------------------------------------------------------
 def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[str, Any]:
-    """Predicts top-3 suitable crops given district, season, temperature, humidity, and soil moisture."""
+    """
+    Predicts the best-fit Agronomic Crop Family and returns top-5 specific
+    crops from that family for the farmer's state and season.
+    Supports both v1 (individual crop) and v2 (family grouping) model artifacts.
+    """
     global _crop_model_data
     if not _crop_model_data:
         load_ml_artifacts()
@@ -87,16 +91,19 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
 
     model = _crop_model_data["model"]
     encoders = _crop_model_data["encoders"]
+    strategy = _crop_model_data.get("strategy", "individual")
 
-    def safe_enc(enc, val):
+    def safe_enc(enc, val, fallback=0):
         s = str(val).strip()
-        if s in enc.classes_:
-            return enc.transform([s])[0], False
-        return 0, True
+        for cand in [s, s.title(), s.upper(), s.capitalize()]:
+            if cand in enc.classes_:
+                return enc.transform([cand])[0], False
+        return fallback, True
 
-    st_enc, st_warn = safe_enc(encoders["State_Name"], input_data["State_Name"])
-    dist_enc, dist_warn = safe_enc(encoders["District_Name"], input_data["District_Name"])
-    sn_enc, sn_warn = safe_enc(encoders["Season"], input_data["Season"])
+    default_state_idx = encoders["State_Name"].transform(["Bihar"])[0] if "Bihar" in encoders["State_Name"].classes_ else 0
+    st_enc, st_warn = safe_enc(encoders["State_Name"], input_data.get("State_Name", ""), fallback=default_state_idx)
+    dist_enc, dist_warn = safe_enc(encoders["District_Name"], input_data.get("District_Name", ""))
+    sn_enc, sn_warn = safe_enc(encoders["Season"], input_data.get("Season", "Kharif"))
 
     feature_cols = ["State_Name_enc", "District_Name_enc", "Season_enc", "Temperature", "Humidity", "Soil_Moisture"]
     X = pd.DataFrame([[
@@ -107,9 +114,60 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
     ]], columns=feature_cols)
 
     probs = model.predict_proba(X)[0]
+
+    # --- v2 Agronomic Family strategy ---
+    if strategy == "agronomic_family":
+        family_classes = encoders["Crop_Family"].classes_
+        top3_family_indices = np.argsort(probs)[-3:][::-1]
+        crop_lookup = _crop_model_data.get("crop_lookup", {})
+        family_global_crops = _crop_model_data.get("family_global_crops", {})
+
+        state_val = str(input_data["State_Name"]).strip()
+        season_val = str(input_data["Season"]).strip()
+
+        results = []
+        for idx in top3_family_indices:
+            family_name = family_classes[idx]
+            # Look up specific crops for this state+season+family, fall back to global
+            lookup_key = f"{state_val}|{season_val}|{family_name}"
+            specific_crops = crop_lookup.get(lookup_key) or family_global_crops.get(family_name, [])
+            results.append({
+                "crop": family_name,
+                "probability": round(float(probs[idx] * 100), 1),
+                "specific_crops": specific_crops   # top-5 individual crops in this family
+            })
+
+        # Flatten top-5 specific crops from #1 family for simple backward-compat display
+        top_family = results[0] if results else {}
+        simple_results = []
+        for c in top_family.get("specific_crops", []):
+            simple_results.append({"crop": c, "probability": top_family["probability"]})
+        # Add top-2 families as extra context
+        for r in results[1:]:
+            if r["specific_crops"]:
+                simple_results.append({"crop": r["specific_crops"][0], "probability": r["probability"]})
+
+        log = PredictionLog(
+            user_id=user_id, module="crop",
+            input_json=json.dumps(input_data),
+            output_json=json.dumps(results)
+        )
+        db.add(log)
+        db.commit()
+
+        return {
+            "success": True,
+            "strategy": "agronomic_family",
+            "top_family": results[0]["crop"] if results else "Unknown",
+            "family_confidence": results[0]["probability"] if results else 0,
+            "recommendations": simple_results[:5],
+            "family_breakdown": results,
+            "warning": "Unseen location or season entered; mapped to fallback." if (st_warn or dist_warn or sn_warn) else None
+        }
+
+    # --- v1 Individual crop strategy (legacy fallback) ---
     top_3_indices = np.argsort(probs)[-3:][::-1]
     crop_classes = encoders["Crop"].classes_
-
     results = []
     for idx in top_3_indices:
         results.append({
@@ -117,10 +175,8 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
             "probability": round(float(probs[idx] * 100), 1)
         })
 
-    # Log prediction execution
     log = PredictionLog(
-        user_id=user_id,
-        module="crop",
+        user_id=user_id, module="crop",
         input_json=json.dumps(input_data),
         output_json=json.dumps(results)
     )
@@ -129,6 +185,7 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
 
     return {
         "success": True,
+        "strategy": "individual",
         "recommendations": results,
         "warning": "Unseen location or season entered; mapped to fallback." if (st_warn or dist_warn or sn_warn) else None
     }

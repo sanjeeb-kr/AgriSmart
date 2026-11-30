@@ -59,6 +59,9 @@ def dashboard_page(request: Request, db: Session = Depends(get_db)):
     latest_date_str = None
     for comm in top_commodities:
         p_info = get_latest_price(commodity=comm, state=user.state or "", district=user.district or "", db=db)
+        if not p_info and user.state:
+            # Fallback to national price if state has no recent trade for this commodity
+            p_info = get_latest_price(commodity=comm, state="", district="", db=db)
         if p_info:
             top_mandi_prices.append({
                 "commodity": comm,

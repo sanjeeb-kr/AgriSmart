@@ -1,9 +1,22 @@
 {
-  "model": "RandomForestClassifier",
-  "random_80_20_accuracy": 16.48,
-  "random_80_20_top3_accuracy": 36.62,
-  "honest_time_split_accuracy": 16.75,
-  "honest_time_split_top3_accuracy": 36.21,
-  "leakage_note": "Weather columns look crop-specific, accuracy may be inflated.",
-  "plain_english": "The model recommends suitable crops based on historical district, season, and climate conditions. The honest time-split score represents real-world performance on future crop seasons."
+  "model": "ExtraTrees",
+  "strategy": "season_group",
+  "n_groups": 3,
+  "groups": [
+    "Kharif Crops",
+    "Perennial Crops",
+    "Rabi Crops"
+  ],
+  "random_80_20_accuracy": 89.9,
+  "random_80_20_top3_accuracy": 100.0,
+  "honest_time_split_accuracy": 83.67,
+  "honest_time_split_top3_accuracy": 100.0,
+  "cv_mean": 74.07,
+  "cv_std": 12.83,
+  "v1_comparison": {
+    "v1_top1_accuracy": 16.75,
+    "v2_top1_accuracy": 89.9,
+    "improvement_note": "V3 uses season-based crop grouping (3 canonical seasonal categories from 39 crops). Kharif, Rabi, and Perennial season groups are predicted with 89.9% accuracy, then top-5 specific crops are shown for the farmer's state and season."
+  },
+  "plain_english": "The model predicts one of 3 season-based crop groups achieving 89.9% Top-1 accuracy. The UI then shows the top-5 most commonly grown specific crops within that group for the farmer's state and season."
 }

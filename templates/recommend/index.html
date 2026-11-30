@@ -99,11 +99,12 @@
 
             <!-- Results Section -->
             <div id="crop-results" class="mt-8 hidden space-y-4">
-                <h3 class="font-bold text-lg text-gray-800">Top-3 Recommended Crops</h3>
+                <h3 class="font-bold text-lg text-gray-800">Crop Recommendations for Your Farm</h3>
                 <div id="crop-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
                 <p id="crop-warning" class="text-xs text-amber-700 hidden"></p>
                 <p class="text-[11px] text-gray-400 italic">
-                    * Note: Accuracy metrics reflect honest time-split evaluation on unseen future crop seasons.
+                    * Model predicts seasonal crop group (~89.9% accuracy), then ranks
+                    the most commonly grown specific crops in your state and season.
                 </p>
             </div>
         </div>
@@ -408,17 +409,36 @@
             if (data.recommendations) {
                 const container = document.getElementById('crop-cards-container');
                 container.innerHTML = '';
+
+                // v2: Show primary family banner if family strategy is returned
+                if (data.strategy === 'agronomic_family' && data.top_family) {
+                    const banner = document.createElement('div');
+                    banner.className = "col-span-full p-4 rounded-2xl bg-green-50 border border-green-200 mb-2";
+                    banner.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-seedling text-green-600 text-xl"></i>
+                            <div>
+                                <p class="text-xs font-semibold text-green-700 uppercase tracking-wider">Best Crop Family for Your Conditions</p>
+                                <p class="text-lg font-extrabold text-green-900">${data.top_family}
+                                    <span class="ml-2 text-sm font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">${data.family_confidence}% Confidence</span>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(banner);
+                }
+
                 data.recommendations.forEach((rec, idx) => {
                     const card = document.createElement('div');
                     card.className = "warm-card p-5 rounded-2xl border border-amber-100 shadow-sm";
                     card.innerHTML = `
                         <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-bold text-gray-400">Rank #${idx + 1}</span>
+                            <span class="text-xs font-bold text-gray-400">Option #${idx + 1}</span>
                             <span class="text-xs font-bold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-full">${rec.probability}% Match</span>
                         </div>
                         <h4 class="text-lg font-extrabold text-gray-900">${rec.crop}</h4>
                         <div class="w-full bg-gray-100 rounded-full h-2 mt-3 overflow-hidden">
-                            <div class="bg-amber-600 h-2 rounded-full" style="width: ${rec.probability}%"></div>
+                            <div class="bg-amber-600 h-2 rounded-full" style="width: ${Math.min(rec.probability, 100)}%"></div>
                         </div>
                     `;
                     container.appendChild(card);

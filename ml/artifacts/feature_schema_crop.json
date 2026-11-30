@@ -1,5 +1,6 @@
 {
   "model_name": "Crop Recommendation",
+  "strategy": "agronomic_family",
   "fields": [
     {
       "name": "State_Name",
@@ -165,7 +166,7 @@
       "units": "\u00b0C",
       "example": 28.0,
       "group": "Season & Climate",
-      "help": "Seasonal ambient temperature"
+      "help": "Average ambient temperature"
     },
     {
       "name": "Humidity",
@@ -176,7 +177,7 @@
       "units": "%",
       "example": 65.0,
       "group": "Season & Climate",
-      "help": "Average relative humidity"
+      "help": "Relative humidity range 10-100%"
     },
     {
       "name": "Soil_Moisture",
@@ -187,7 +188,7 @@
       "units": "%",
       "example": 45.0,
       "group": "Soil Parameters",
-      "help": "Volumetric soil water content percentage"
+      "help": "Volumetric moisture percentage"
     }
   ]
 }
