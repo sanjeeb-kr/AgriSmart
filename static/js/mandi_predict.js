@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     data.commodities.forEach(c => {
                         const opt = document.createElement('option');
                         opt.value = c;
-                        opt.textContent = c;
+                        opt.textContent = c === "Paddy (Dhan) (Common)" ? "Rice / Paddy (Dhan)" : c;
                         cropSelect.appendChild(opt);
                     });
                 }
@@ -92,9 +92,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const lCrop = btnUseLand.dataset.crop || '';
 
             if (lCrop) {
-                // Find matching crop option or select directly
+                // Find matching crop option or select directly (handle Rice -> Paddy alias)
+                const cropTarget = (lCrop.toLowerCase() === 'rice' || lCrop.toLowerCase() === 'dhan') ? 'paddy' : lCrop.toLowerCase();
                 for (let i = 0; i < cropSelect.options.length; i++) {
-                    if (cropSelect.options[i].value.toLowerCase().includes(lCrop.toLowerCase())) {
+                    if (cropSelect.options[i].value.toLowerCase().includes(cropTarget)) {
                         cropSelect.selectedIndex = i;
                         break;
                     }
