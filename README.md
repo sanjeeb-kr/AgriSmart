@@ -2,6 +2,9 @@
 
 AgriSmart is an end-to-end, production-grade precision agriculture and farm management web platform designed for Indian farmers, agricultural extension workers, and students. Built with **FastAPI**, **PostgreSQL**, **Tailwind CSS**, and **Scikit-Learn/XGBoost**, it provides data-driven intelligence across the entire crop lifecycle: crop and fertilizer recommendation, harvest yield forecasting, 7-day mandi price forecasting, weather alerts, financial tracking, rotation planning, and government scheme discovery.
 
+> **Live Deployment:** [https://agrismart-x6ta.onrender.com/](https://agrismart-x6ta.onrender.com/)  
+> **Demo Account:** Username: `demo` | Password: `demo12345`
+
 ---
 
 ## 1. Features Overview
