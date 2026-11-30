@@ -56,6 +56,7 @@ def get_mandi_locations(
 
     # Retrieve districts of chosen state
     districts = []
+    state_obj = None
     if state and state.lower() != "all states":
         state_obj = db.query(MandiState).filter(MandiState.name.ilike(state.strip())).first()
         if state_obj:
@@ -65,7 +66,13 @@ def get_mandi_locations(
     # Retrieve markets of chosen district
     markets = []
     if state and district and district.lower() != "all districts":
-        d_obj = db.query(MandiDistrict).filter(MandiDistrict.name.ilike(district.strip())).first()
+        if state_obj:
+            d_obj = db.query(MandiDistrict).filter(
+                MandiDistrict.state_id == state_obj.id,
+                MandiDistrict.name.ilike(district.strip())
+            ).first()
+        else:
+            d_obj = db.query(MandiDistrict).filter(MandiDistrict.name.ilike(district.strip())).first()
         if d_obj:
             m_objs = db.query(MandiMarket).filter(MandiMarket.district_id == d_obj.id).order_by(MandiMarket.name).all()
             markets = [m.name for m in m_objs]
