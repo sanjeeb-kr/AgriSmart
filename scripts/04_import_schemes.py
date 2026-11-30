@@ -196,19 +196,14 @@ def main():
                     description=item["description"],
                     eligibility=item["eligibility"],
                     benefits=item["benefits"],
-                    how_to_apply=item["how_to_apply"],
                     official_url=item["official_url"],
                     applicable_states=item["applicable_states"],
                     min_land_acres=item["min_land_acres"],
                     max_land_acres=item["max_land_acres"],
-                    is_active=True,
-                    last_verified=None, # Left empty for student verification per Section 7
-                    content_hash=content_hash
+                    is_active=True
                 )
                 db.add(s)
                 count += 1
-            else:
-                existing.content_hash = content_hash
         db.commit()
         print(f"Successfully seeded {count} government schemes into database.")
     finally:
