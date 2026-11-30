@@ -1,0 +1,62 @@
+[
+  {
+    "soil_type": "Black",
+    "crop": "Cotton",
+    "steps": "1. Deep summer ploughing with disc or mouldboard plough to expose resting pests and weed seeds to intense sunlight.\n2. Apply 10 tonnes/ha Farmyard Manure (FYM) or compost before pre-monsoon showers.\n3. Two cross-harrowings to break clods and create a uniform seedbed.\n4. Form ridges and furrows at 90 cm spacing to prevent waterlogging during heavy downpours.\n5. Pre-sowing irrigation or wait for 50-75 mm cumulative rainfall before dibbling.",
+    "soil_note": "Black soil has high clay content and swells when wet, shrinks when dry. Avoid field operations when wet to prevent compaction."
+  },
+  {
+    "soil_type": "Alluvial",
+    "crop": "Wheat",
+    "steps": "1. Remove previous crop stubbles and incorporate green manure or compost (8-10 tonnes/ha).\n2. One deep ploughing followed by 2 to 3 harrowings and planking to obtain fine friable tilth.\n3. Laser land levelling for uniform irrigation water distribution and maximum water efficiency.\n4. Apply basal fertilizer dose (NPK) according to Soil Health Card recommendations.\n5. Pre-sowing irrigation (Paleva) to ensure optimum moisture for uniform germination.",
+    "soil_note": "Alluvial soils are fertile and easy to work. Planking after every tillage preserves crucial subsoil moisture."
+  },
+  {
+    "soil_type": "Clay",
+    "crop": "Rice",
+    "steps": "1. Dry summer tillage to aerate topsoil and suppress perennial weed rhizomes.\n2. Flood field with 5-10 cm water 2-3 weeks before transplanting.\n3. Puddle soil thoroughly using cage wheels or power tiller twice to create an impermeable hardpan that arrests water percolation.\n4. Level the flooded field perfectly with wooden leveler board.\n5. Incorporate recommended basal dose of Zinc Sulphate and DAP 24 hours prior to transplanting.",
+    "soil_note": "High water-retention capacity makes clay ideal for wetland paddy. Puddling reduces water loss through leaching."
+  },
+  {
+    "soil_type": "Loamy",
+    "crop": "Maize",
+    "steps": "1. Ploughing once with MB plough followed by 2 diskings to prepare a loose, weed-free seedbed.\n2. Broadcast 12-15 tonnes/ha well-decomposed FYM or compost.\n3. Make ridges and furrows at 60 cm distance along slope contours.\n4. Apply half nitrogen and full phosphorus and potash as basal application.\n5. Ensure good drainage channels around the field perimeter to guard against water ponding.",
+    "soil_note": "Loamy soil offers ideal aeration and drainage balance. Highly conducive for vigorous maize root expansion."
+  },
+  {
+    "soil_type": "Sandy",
+    "crop": "Bajra (Pearl Millet)",
+    "steps": "1. One shallow ploughing with cultivator after early pre-monsoon showers.\n2. Incorporate organic manure or crop residues to enhance soil moisture retention capacity.\n3. Light planking to firm up seedbed and minimize moisture evaporation in hot winds.\n4. Open furrows at 45 cm distance.\n5. Sow seeds at 3-4 cm depth when adequate moisture is available in the top 5 cm.",
+    "soil_note": "Sandy soils are prone to rapid moisture evaporation and wind erosion. Minimum tillage and mulching are strongly advised."
+  },
+  {
+    "soil_type": "Red",
+    "crop": "Groundnut",
+    "steps": "1. Deep ploughing to 15-20 cm depth to loosen subsoil and facilitate easy peg penetration.\n2. Apply 5 tonnes/ha compost and 200-250 kg/ha gypsum (essential for calcium & sulfur pod filling).\n3. Prepare broad bed and furrow (BBF) system (beds 120 cm wide, furrows 30 cm wide).\n4. Harrow twice and level smoothly.\n5. Treat seeds with Trichoderma viride and Rhizobium bio-fertilizer before sowing.",
+    "soil_note": "Red soils tend to form surface crusts after rain. Gypsum improves friability and allows groundnut pegs to enter easily."
+  },
+  {
+    "soil_type": "Alluvial",
+    "crop": "Sugarcane",
+    "steps": "1. Deep chiseling or subsoiling up to 45 cm to break impervious layers.\n2. 2-3 deep ploughings followed by rotavator tillering to break dense clods.\n3. Open deep furrows at 120-150 cm spacing (wide row planting).\n4. Apply 20 tonnes/ha FYM and basal chemical fertilizers along furrows.\n5. Place two- or three-budded setts horizontally in furrows and cover with 3-5 cm soil.",
+    "soil_note": "Sugarcane is a long-duration crop requiring deep root anchorage. Alluvial silts provide excellent root penetration."
+  },
+  {
+    "soil_type": "Loamy",
+    "crop": "Mustard",
+    "steps": "1. Clean cultivation removing Kharif weed seeds and plant residues.\n2. 2-3 plowings followed by repeated planking to create fine seedbed free of clods.\n3. Maintain optimal pre-sowing moisture; dry seedbed leads to poor germination.\n4. Apply balanced NPK along with Sulfur (20-30 kg/ha elemental S or bentonite sulfur).\n5. Sow in lines at 30 cm distance at 2-3 cm shallow depth.",
+    "soil_note": "Mustard seeds are minute; a fine clod-free tilth with conserved moisture is necessary for uniform crop emergence."
+  },
+  {
+    "soil_type": "Black",
+    "crop": "Soyabean",
+    "steps": "1. Summer ploughing once in 2-3 years, followed by 2 passes of blade harrow.\n2. Apply 5 tonnes/ha compost and 100 kg Single Super Phosphate as basal dose.\n3. Form Broad Bed Furrow (BBF) or Ridge and Furrow system to drain excess monsoon water.\n4. Inoculate seed with Bradyrhizobium japonicum culture.\n5. Sow immediately after 75-100 mm rainfall has soaked the upper 15 cm soil layer.",
+    "soil_note": "Soyabean is sensitive to both waterlogging and drought; BBF system guarantees optimal drainage in heavy black clay."
+  },
+  {
+    "soil_type": "Sandy",
+    "crop": "Moong (Green Gram)",
+    "steps": "1. Shallow cultivation with cultivator or disk to control initial weeds.\n2. Mix 5 tonnes/ha FYM to retain light soil moisture.\n3. Planking immediately after tillage to seal moisture.\n4. Apply 20 kg N and 40 kg P2O5 per ha as basal placement.\n5. Line sowing at 30 cm x 10 cm spacing.",
+    "soil_note": "Quick-maturing legume; requires careful water management during flowering in light sandy soils."
+  }
+]

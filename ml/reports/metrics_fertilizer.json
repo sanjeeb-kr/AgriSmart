@@ -1,0 +1,10 @@
+{
+  "model": "RandomForestClassifier",
+  "baseline_majority_class_accuracy": 31.01,
+  "test_accuracy": 87.95,
+  "test_macro_f1": 72.15,
+  "test_top3_accuracy": 92.05,
+  "is_synthetic_dataset": false,
+  "honesty_check_note": "Model learned relationships from the benchmark fertilizer dataset.",
+  "plain_english": "The model recommends suitable fertilizer formulations (MOP, Urea, Zinc Sulphate, Compost, NPK, DAP). Always confirm recommendations with your official Soil Health Card and local KVK."
+}

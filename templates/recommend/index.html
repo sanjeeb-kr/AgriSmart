@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}AI Advisory & Recommendations - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">AI Agricultural Advisory</h1>
+        </div>
+        <!-- Quick Land Autofill -->
+        {% if user_lands %}
+        <div class="flex items-center space-x-2">
+            <span class="text-xs font-semibold text-gray-500">Auto-fill from Parcel:</span>
+            <select id="parcel-autofill" class="px-3 py-1.5 rounded-xl border border-amber-200/80 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                <option value="">-- Choose Land Parcel --</option>
+                {% for l in user_lands %}
+                <option value="{{ l.id }}" data-state="{{ l.state }}" data-district="{{ l.district }}" data-soil="{{ l.soil_type }}">
+                    {{ l.name }} ({{ l.soil_type }} - {{ l.district }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Tabs Container -->
+    <div class="warm-card rounded-3xl border border-amber-200/70 shadow-sm p-6 sm:p-8">
+        <!-- Tab Navigation Buttons -->
+        <div class="flex border-b border-amber-200/80 space-x-4 mb-8">
+            <button id="tab-btn-crop" onclick="switchTab('crop')" class="pb-3 px-2 text-sm font-bold border-b-2 border-green-600 text-amber-800 transition-colors flex items-center">
+                <i class="fa-solid fa-wheat-awn mr-2"></i> Crop Recommendation
+            </button>
+            <button id="tab-btn-fert" onclick="switchTab('fert')" class="pb-3 px-2 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-amber-700 transition-colors flex items-center">
+                <i class="fa-solid fa-flask-vial mr-2"></i> Fertilizer Recommendation (19 Inputs)
+            </button>
+        </div>
+
+        <!-- TAB 1: CROP RECOMMENDATION -->
+        <div id="tab-crop-content">
+            <div class="mb-6 flex justify-end gap-2">
+                <button type="button" onclick="autofillWeather()" class="text-xs font-semibold px-3 py-1.5 rounded-lg warm-card border border-amber-200 text-amber-800 hover:bg-amber-100/70 shadow-sm">
+                    <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Auto-fill Weather
+                </button>
+                <button type="button" onclick="fillCropExample()" class="text-xs font-semibold px-3 py-1.5 rounded-lg warm-card border border-amber-200 text-amber-800 hover:bg-amber-100/70 shadow-sm">
+                    Fill Example
+                </button>
+            </div>
+
+            <form id="crop-predict-form" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">State Name *</label>
+                        <select id="crop-state" name="State_Name" required class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            <option value="">Loading states...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">District Name *</label>
+                        <select id="crop-district" name="District_Name" required class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" disabled>
+                            <option value="">Select State First</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Cropping Season *</label>
+                        <select id="crop-season" name="Season" required class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            <option value="Kharif">Kharif</option>
+                            <option value="Rabi">Rabi</option>
+                            <option value="Zaid">Zaid</option>
+                            <option value="Whole Year">Whole Year</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Temperature (°C) *</label>
+                        <input type="number" step="0.1" id="crop-temp" name="Temperature" required value="28.5"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <span class="text-[11px] text-gray-400">Average ambient temperature</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Relative Humidity (%) *</label>
+                        <input type="number" step="0.1" id="crop-humidity" name="Humidity" required value="65.0"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <span class="text-[11px] text-gray-400">Relative humidity range 10-100%</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Soil Moisture (%) *</label>
+                        <input type="number" step="0.1" id="crop-moisture" name="Soil_Moisture" required value="45.0"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <span class="text-[11px] text-gray-400">Volumetric moisture percentage</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" id="btn-crop-submit" class="btn-primary-gradient text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-md">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Recommend Best Crops
+                    </button>
+                </div>
+            </form>
+
+            <!-- Results Section -->
+            <div id="crop-results" class="mt-8 hidden space-y-4">
+                <h3 class="font-bold text-lg text-gray-800">Top-3 Recommended Crops</h3>
+                <div id="crop-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                <p id="crop-warning" class="text-xs text-amber-700 hidden"></p>
+                <p class="text-[11px] text-gray-400 italic">
+                    * Note: Accuracy metrics reflect honest time-split evaluation on unseen future crop seasons.
+                </p>
+            </div>
+        </div>
+
+        <!-- TAB 2: FERTILIZER RECOMMENDATION (19 Inputs in 4 Groups) -->
+        <div id="tab-fert-content" class="hidden">
+            <div class="mb-6 flex justify-end">
+                <button type="button" onclick="fillFertExample()" class="text-xs font-semibold px-3 py-1.5 rounded-lg warm-card border border-amber-200 text-amber-800 hover:bg-amber-100 shadow-sm whitespace-nowrap">
+                    Fill Example
+                </button>
+            </div>
+
+            <form id="fert-predict-form" class="space-y-8">
+                <!-- Group 1: Soil Parameters -->
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800 border-b border-amber-200/70 pb-2 mb-4 flex items-center">
+                        <i class="fa-solid fa-earth-asia text-amber-700 mr-2"></i> Group 1: Soil Laboratory Parameters
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Soil Type *</label>
+                            <select id="fert-soil-type" name="Soil_Type" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="Clay">Clay</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Silt">Silt</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1" title="From your Soil Health Card">Soil pH (0-14) *</label>
+                            <input type="number" step="0.01" name="Soil_pH" required value="6.5"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            <span class="text-[11px] text-gray-400">Optimal 6.0 - 7.5</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Soil Moisture (%) *</label>
+                            <input type="number" step="0.1" name="Soil_Moisture" required value="40.0"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Organic Carbon (%) *</label>
+                            <input type="number" step="0.01" name="Organic_Carbon" required value="0.55"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">EC (dS/m) *</label>
+                            <input type="number" step="0.01" name="Electrical_Conductivity" required value="1.2"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1" title="From your Soil Health Card">Nitrogen (N) kg/ha *</label>
+                            <input type="number" step="1" name="Nitrogen_Level" required value="60"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1" title="From your Soil Health Card">Phosphorus (P) kg/ha *</label>
+                            <input type="number" step="1" name="Phosphorus_Level" required value="45"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1" title="From your Soil Health Card">Potassium (K) kg/ha *</label>
+                            <input type="number" step="1" name="Potassium_Level" required value="75"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 2: Climate & Weather -->
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800 border-b border-amber-200/70 pb-2 mb-4 flex items-center">
+                        <i class="fa-solid fa-cloud-sun text-amber-700 mr-2"></i> Group 2: Climate & Region
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Temperature (°C) *</label>
+                            <input type="number" step="0.1" name="Temperature" required value="26.0"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Humidity (%) *</label>
+                            <input type="number" step="0.1" name="Humidity" required value="70.0"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Annual Rainfall (mm) *</label>
+                            <input type="number" step="0.1" name="Rainfall" required value="1200.0"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Region *</label>
+                            <select id="fert-region" name="Region" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="North">North</option>
+                                <option value="South">South</option>
+                                <option value="East">East</option>
+                                <option value="West">West</option>
+                                <option value="Central">Central</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 3: Crop and Field -->
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800 border-b border-amber-200/70 pb-2 mb-4 flex items-center">
+                        <i class="fa-solid fa-wheat-awn text-amber-700 mr-2"></i> Group 3: Planned Crop & Field Operations
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Target Crop *</label>
+                            <select name="Crop_Type" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="Cotton">Cotton</option>
+                                <option value="Wheat">Wheat</option>
+                                <option value="Rice">Rice</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Sugarcane">Sugarcane</option>
+                                <option value="Groundnut">Groundnut</option>
+                                <option value="Mustard">Mustard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Crop Growth Stage *</label>
+                            <select name="Crop_Growth_Stage" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="Vegetative">Vegetative</option>
+                                <option value="Flowering">Flowering</option>
+                                <option value="Harvest">Harvest</option>
+                                <option value="Sowing">Sowing</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Cropping Season *</label>
+                            <select name="Season" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="Kharif">Kharif</option>
+                                <option value="Rabi">Rabi</option>
+                                <option value="Zaid">Zaid</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Irrigation Source *</label>
+                            <select name="Irrigation_Type" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="Canal">Canal</option>
+                                <option value="Sprinkler">Sprinkler</option>
+                                <option value="Drip">Drip</option>
+                                <option value="Rainfed">Rainfed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 4: Historical Precedents -->
+                <div>
+                    <h4 class="font-bold text-sm text-gray-800 border-b border-amber-200/70 pb-2 mb-4 flex items-center">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-700 mr-2"></i> Group 4: Historical Precedents
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Previous Harvested Crop *</label>
+                            <select name="Previous_Crop" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                                <option value="Wheat">Wheat</option>
+                                <option value="Potato">Potato</option>
+                                <option value="Tomato">Tomato</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Rice">Rice</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Moong">Moong</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Fertilizer Used Last Season (kg/ha) *</label>
+                            <input type="number" step="0.1" name="Fertilizer_Used_Last_Season" required value="120.0"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Yield Last Season (Tonnes/ha) *</label>
+                            <input type="number" step="0.01" name="Yield_Last_Season" required value="3.5"
+                                class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" id="btn-fert-submit" class="btn-primary-gradient text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-md">
+                        <i class="fa-solid fa-flask-vial mr-2"></i> Recommend Fertilizer Formulations
+                    </button>
+                </div>
+            </form>
+
+            <!-- Results Section -->
+            <div id="fert-results" class="mt-8 hidden space-y-4">
+                <h3 class="font-bold text-lg text-gray-800">Recommended Fertilizer Dosage</h3>
+                <div id="fert-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/location_select.js"></script>
+<script>
+    setupCascade({
+        stateSelectId: 'crop-state',
+        districtSelectId: 'crop-district'
+    });
+
+    function switchTab(tab) {
+        const cropBtn = document.getElementById('tab-btn-crop');
+        const fertBtn = document.getElementById('tab-btn-fert');
+        const cropContent = document.getElementById('tab-crop-content');
+        const fertContent = document.getElementById('tab-fert-content');
+
+        if (tab === 'crop') {
+            cropBtn.className = "pb-3 px-2 text-sm font-bold border-b-2 border-green-600 text-amber-800 transition-colors flex items-center";
+            fertBtn.className = "pb-3 px-2 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-amber-700 transition-colors flex items-center";
+            cropContent.classList.remove('hidden');
+            fertContent.classList.add('hidden');
+        } else {
+            fertBtn.className = "pb-3 px-2 text-sm font-bold border-b-2 border-green-600 text-amber-800 transition-colors flex items-center";
+            cropBtn.className = "pb-3 px-2 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-amber-700 transition-colors flex items-center";
+            fertContent.classList.remove('hidden');
+            cropContent.classList.add('hidden');
+        }
+    }
+
+    // Parcel auto-fill
+    const parcelSelect = document.getElementById('parcel-autofill');
+    if (parcelSelect) {
+        parcelSelect.addEventListener('change', () => {
+            const opt = parcelSelect.options[parcelSelect.selectedIndex];
+            if (opt.value) {
+                const st = opt.getAttribute('data-state');
+                const dist = opt.getAttribute('data-district');
+                const soil = opt.getAttribute('data-soil');
+
+                // Fill Crop form
+                const cropSt = document.getElementById('crop-state');
+                if (cropSt) cropSt.value = st;
+                setupCascade({
+                    stateSelectId: 'crop-state',
+                    districtSelectId: 'crop-district',
+                    initialValues: { state: st, district: dist }
+                });
+
+                // Fill Fert form
+                const fertSoil = document.getElementById('fert-soil-type');
+                if (fertSoil && ['Clay', 'Sandy', 'Loamy', 'Silt'].includes(soil)) {
+                    fertSoil.value = soil;
+                }
+            }
+        });
+    }
+
+    // Fill Example functions
+    function fillCropExample() {
+        document.getElementById('crop-season').value = 'Kharif';
+        document.getElementById('crop-temp').value = '29.2';
+        document.getElementById('crop-humidity').value = '68.5';
+        document.getElementById('crop-moisture').value = '46.0';
+    }
+
+    function autofillWeather() {
+        const dist = document.getElementById('crop-district').value || 'Pune';
+        fetch(`/weather/api?city=${encodeURIComponent(dist)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.current) {
+                    document.getElementById('crop-temp').value = data.current.temp;
+                    document.getElementById('crop-humidity').value = data.current.humidity;
+                    document.getElementById('crop-moisture').value = data.current.soil_moisture_estimate;
+                }
+            });
+    }
+
+    function fillFertExample() {
+        const f = document.getElementById('fert-predict-form');
+        f.elements['Soil_pH'].value = '6.85';
+        f.elements['Soil_Moisture'].value = '38.5';
+        f.elements['Nitrogen_Level'].value = '65';
+        f.elements['Phosphorus_Level'].value = '42';
+        f.elements['Potassium_Level'].value = '80';
+        f.elements['Rainfall'].value = '1120.0';
+    }
+
+    // Form submit handlers using fetch() (Section 10)
+    document.getElementById('crop-predict-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-crop-submit');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Analyzing...';
+
+        const formData = new FormData(e.target);
+        const payload = Object.fromEntries(formData.entries());
+
+        fetch('/api/predict/crop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Recommend Best Crops';
+            if (data.recommendations) {
+                const container = document.getElementById('crop-cards-container');
+                container.innerHTML = '';
+                data.recommendations.forEach((rec, idx) => {
+                    const card = document.createElement('div');
+                    card.className = "warm-card p-5 rounded-2xl border border-amber-100 shadow-sm";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-400">Rank #${idx + 1}</span>
+                            <span class="text-xs font-bold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-full">${rec.probability}% Match</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-gray-900">${rec.crop}</h4>
+                        <div class="w-full bg-gray-100 rounded-full h-2 mt-3 overflow-hidden">
+                            <div class="bg-amber-600 h-2 rounded-full" style="width: ${rec.probability}%"></div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                document.getElementById('crop-results').classList.remove('hidden');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = 'Recommend Best Crops';
+            alert('Prediction error: ' + err);
+        });
+    });
+
+    document.getElementById('fert-predict-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-fert-submit');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Formulating...';
+
+        const formData = new FormData(e.target);
+        const payload = Object.fromEntries(formData.entries());
+
+        fetch('/api/predict/fertilizer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-flask-vial mr-2"></i> Recommend Fertilizer Formulations';
+            if (data.recommendations) {
+                const container = document.getElementById('fert-cards-container');
+                container.innerHTML = '';
+                data.recommendations.forEach((rec, idx) => {
+                    const card = document.createElement('div');
+                    card.className = "warm-card p-5 rounded-2xl border border-amber-100 shadow-sm";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-400">Option #${idx + 1}</span>
+                            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">${rec.probability}% Confidence</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-gray-900">${rec.fertilizer}</h4>
+                        <div class="w-full bg-gray-100 rounded-full h-2 mt-3 overflow-hidden">
+                            <div class="bg-amber-500 h-2 rounded-full" style="width: ${rec.probability}%"></div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                document.getElementById('fert-results').classList.remove('hidden');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = 'Recommend Fertilizer Formulations';
+            alert('Prediction error: ' + err);
+        });
+    });
+</script>
+{% endblock %}

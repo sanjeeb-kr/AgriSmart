@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}AgriSmart - AI-ML Smart Farming Platform{% endblock %}
+
+{% block content %}
+<!-- =========================================================
+     HERO SECTION — full-background image, left-aligned text
+     ========================================================= -->
+<section
+  class="relative min-h-[85vh] flex items-center justify-start overflow-hidden"
+  style="background-image: url('/static/images/landing-hero.jpeg');
+         background-size: cover;
+         background-position: center;"
+>
+  <!-- Warm dark gradient overlay: darker on the left for maximum text contrast, gentle fade across -->
+  <div class="absolute inset-0 bg-gradient-to-r from-amber-950/85 via-amber-950/65 to-amber-900/35"></div>
+
+  <!-- Left-aligned hero content -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+    <div class="max-w-2xl text-left space-y-6">
+      <!-- Tagline chip -->
+      <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-100 text-xs font-semibold tracking-wider uppercase backdrop-blur-sm">
+        <i class="fa-solid fa-seedling text-amber-300"></i>
+        <span>Smart Farming · AI & ML Powered</span>
+      </div>
+
+      <!-- Main headline -->
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight tracking-tight drop-shadow-md">
+        AI-Driven Intelligence<br>for Modern Indian Farming
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-base sm:text-lg text-amber-100/95 leading-relaxed font-normal max-w-xl">
+        Empowering farmers with data-backed crop choices, precision fertilizer formulation, yield forecasts, and reliable 7-day Mandi market price predictions.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-start gap-4 pt-4">
+        {% if user %}
+        <a href="/dashboard"
+           class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-amber-500 text-white font-bold hover:bg-amber-400 shadow-lg shadow-amber-950/40 transition-all text-center flex items-center justify-center">
+          <i class="fa-solid fa-chart-pie mr-2"></i> Go to Dashboard
+        </a>
+        <a href="/mandi"
+           class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white/15 border border-white/30 text-white font-semibold hover:bg-white/25 transition-all text-center backdrop-blur-sm flex items-center justify-center">
+          <i class="fa-solid fa-store mr-2"></i> Mandi Prices
+        </a>
+        {% else %}
+        <a href="/register"
+           class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-amber-500 text-white font-bold hover:bg-amber-400 shadow-lg shadow-amber-950/40 transition-all text-center flex items-center justify-center">
+          <i class="fa-solid fa-user-plus mr-2"></i> Get Started Free
+        </a>
+        <a href="/login"
+           class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white/15 border border-white/30 text-white font-semibold hover:bg-white/25 transition-all text-center backdrop-blur-sm flex items-center justify-center">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i> Sign In
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Soft bottom fade blending into modules section -->
+  <div class="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#faf7f2] to-transparent"></div>
+</section>
+
+
+<!-- =========================================================
+     MODULES SECTION — feature cards
+     ========================================================= -->
+<section class="py-16 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-3xl font-extrabold text-stone-800">Farm Management &amp; Advisory Modules</h2>
+      <p class="text-stone-600 mt-2 text-sm font-medium">Essential decision tools designed to support your farm throughout every season.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- 1. Farm Plots -->
+      <a href="/land" class="block p-6 rounded-2xl warm-card card-hover-lift group">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors shadow-sm">
+          <i class="fa-solid fa-map-location-dot"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800 mb-1">Farm Plots</h3>
+        <p class="text-sm text-stone-600">Organise your agricultural land plots by soil type, area in acres, and current standing crops.</p>
+      </a>
+
+      <!-- 2. Weather -->
+      <a href="/weather" class="block p-6 rounded-2xl warm-card card-hover-lift group">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors shadow-sm">
+          <i class="fa-solid fa-cloud-sun-rain"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800 mb-1">Weather &amp; Forecast</h3>
+        <p class="text-sm text-stone-600">Live temperature, humidity, rainfall outlook, and multi-day agricultural advisories.</p>
+      </a>
+
+      <!-- 3. AI Recommendations -->
+      <a href="/recommend" class="block p-6 rounded-2xl warm-card card-hover-lift group">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors shadow-sm">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800 mb-1">Crop &amp; Fertilizer Advisory</h3>
+        <p class="text-sm text-stone-600">Tailored crop selection and precision nutrient doses based on your soil and seasonal profile.</p>
+      </a>
+
+      <!-- 4. Yield Predictor -->
+      <a href="/yield" class="block p-6 rounded-2xl warm-card card-hover-lift group">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors shadow-sm">
+          <i class="fa-solid fa-wheat-awn"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800 mb-1">Yield Predictor</h3>
+        <p class="text-sm text-stone-600">Estimate expected harvest output (Tonnes/Hectare) for your district before sowing.</p>
+      </a>
+
+      <!-- 5. Mandi Prices -->
+      <a href="/mandi" class="block p-6 rounded-2xl warm-card card-hover-lift group">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors shadow-sm">
+          <i class="fa-solid fa-store"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800 mb-1">Mandi Price Prediction</h3>
+        <p class="text-sm text-stone-600">Wholesale APMC market rates across India with 7-day expected price trends.</p>
+      </a>
+
+      <!-- 6. Government Schemes -->
+      <a href="/schemes" class="block p-6 rounded-2xl warm-card card-hover-lift group">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors shadow-sm">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-800 mb-1">Government Schemes</h3>
+        <p class="text-sm text-stone-600">Explore central and state agricultural subsidies matched automatically to your farm size.</p>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- =========================================================
+     HOW IT WORKS — 3 simple steps
+     ========================================================= -->
+<section class="border-t border-amber-200/80 py-16 px-4 sm:px-6 lg:px-8 bg-amber-100/30">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center max-w-xl mx-auto mb-12">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800">How AgriSmart Supports Your Farm</h2>
+      <p class="text-stone-600 text-sm mt-1">Simple, guided path from planting to market sale</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+
+      <div class="p-6 warm-card rounded-2xl">
+        <div class="w-12 h-12 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-lg font-bold mx-auto mb-4 shadow-md shadow-amber-600/20">1</div>
+        <h4 class="font-bold text-base text-stone-800 mb-1.5">Add Your Plots</h4>
+        <p class="text-xs text-stone-600 font-medium">Record your land acreage and soil type once.</p>
+      </div>
+
+      <div class="p-6 warm-card rounded-2xl">
+        <div class="w-12 h-12 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-lg font-bold mx-auto mb-4 shadow-md shadow-amber-600/20">2</div>
+        <h4 class="font-bold text-base text-stone-800 mb-1.5">Get Timely Advisories</h4>
+        <p class="text-xs text-stone-600 font-medium">Review crop recommendations, weather alerts, and fertilizer requirements.</p>
+      </div>
+
+      <div class="p-6 warm-card rounded-2xl">
+        <div class="w-12 h-12 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-lg font-bold mx-auto mb-4 shadow-md shadow-amber-600/20">3</div>
+        <h4 class="font-bold text-base text-stone-800 mb-1.5">Plan Sales &amp; Profit</h4>
+        <p class="text-xs text-stone-600 font-medium">Monitor Mandi rates to time your harvest sales and maximise returns.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

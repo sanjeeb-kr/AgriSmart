@@ -1,0 +1,146 @@
+[
+  {
+    "crop": "Rice",
+    "region": "South",
+    "season": "Kharif",
+    "sowing_time": "June - July",
+    "harvest_time": "November - December",
+    "duration_days": 130,
+    "best_soil": "Clay / Alluvial"
+  },
+  {
+    "crop": "Wheat",
+    "region": "North",
+    "season": "Rabi",
+    "sowing_time": "October - November",
+    "harvest_time": "March - April",
+    "duration_days": 120,
+    "best_soil": "Loamy / Alluvial"
+  },
+  {
+    "crop": "Maize",
+    "region": "Central",
+    "season": "Kharif",
+    "sowing_time": "June - July",
+    "harvest_time": "September - October",
+    "duration_days": 100,
+    "best_soil": "Well-drained Loamy"
+  },
+  {
+    "crop": "Cotton",
+    "region": "West",
+    "season": "Kharif",
+    "sowing_time": "May - June",
+    "harvest_time": "October - December",
+    "duration_days": 160,
+    "best_soil": "Black Soil"
+  },
+  {
+    "crop": "Mustard",
+    "region": "North",
+    "season": "Rabi",
+    "sowing_time": "September - October",
+    "harvest_time": "February - March",
+    "duration_days": 110,
+    "best_soil": "Sandy Loam"
+  },
+  {
+    "crop": "Sugarcane",
+    "region": "North",
+    "season": "Kharif",
+    "sowing_time": "February - March",
+    "harvest_time": "December - February",
+    "duration_days": 360,
+    "best_soil": "Deep Rich Loamy"
+  },
+  {
+    "crop": "Gram (Chickpea)",
+    "region": "Central",
+    "season": "Rabi",
+    "sowing_time": "October - November",
+    "harvest_time": "February - March",
+    "duration_days": 105,
+    "best_soil": "Sandy Clay Loam"
+  },
+  {
+    "crop": "Groundnut",
+    "region": "West",
+    "season": "Kharif",
+    "sowing_time": "June - July",
+    "harvest_time": "October - November",
+    "duration_days": 120,
+    "best_soil": "Sandy Loam"
+  },
+  {
+    "crop": "Jute",
+    "region": "East",
+    "season": "Kharif",
+    "sowing_time": "March - May",
+    "harvest_time": "July - September",
+    "duration_days": 120,
+    "best_soil": "Alluvial"
+  },
+  {
+    "crop": "Soyabean",
+    "region": "Central",
+    "season": "Kharif",
+    "sowing_time": "June - July",
+    "harvest_time": "September - October",
+    "duration_days": 100,
+    "best_soil": "Black / Loamy"
+  },
+  {
+    "crop": "Potato",
+    "region": "East",
+    "season": "Rabi",
+    "sowing_time": "October - November",
+    "harvest_time": "January - February",
+    "duration_days": 90,
+    "best_soil": "Sandy Loam"
+  },
+  {
+    "crop": "Moong (Green Gram)",
+    "region": "North",
+    "season": "Zaid",
+    "sowing_time": "March - April",
+    "harvest_time": "May - June",
+    "duration_days": 65,
+    "best_soil": "Loamy Sand"
+  },
+  {
+    "crop": "Watermelon",
+    "region": "Central",
+    "season": "Zaid",
+    "sowing_time": "February - March",
+    "harvest_time": "May - June",
+    "duration_days": 85,
+    "best_soil": "Sandy / Sandy Loam"
+  },
+  {
+    "crop": "Bajra (Pearl Millet)",
+    "region": "West",
+    "season": "Kharif",
+    "sowing_time": "June - July",
+    "harvest_time": "September - October",
+    "duration_days": 85,
+    "best_soil": "Sandy Soil"
+  },
+  {
+    "crop": "Sunflower",
+    "region": "South",
+    "season": "Rabi",
+    "sowing_time": "October - November",
+    "harvest_time": "January - February",
+    "duration_days": 95,
+    "best_soil": "Black / Sandy Loam"
+  },
+  {
+    "crop": "Tur (Arhar/Pigeon Pea)",
+    "region": "Central",
+    "season": "Kharif",
+    "sowing_time": "June - July",
+    "harvest_time": "December - January",
+    "duration_days": 180,
+    "best_soil": "Deep Loamy"
+  }
+]

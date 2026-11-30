@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Profit Estimator - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Pre-Season Profit Estimator</h1>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Estimation Form -->
+        <div class="lg:col-span-6 warm-card p-6 sm:p-8 rounded-3xl border border-amber-200/70 shadow-sm space-y-6">
+            <h3 class="font-bold text-lg text-gray-800">1. Select Plot & Target Crop</h3>
+
+            <form id="profit-calc-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Choose Land Parcel *</label>
+                    <select id="profit-land-id" name="land_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        {% for l in user_lands %}
+                        <option value="{{ l.id }}">
+                            {{ l.name }} ({{ l.area_acres }} Acres &bull; {{ l.district }}, {{ l.state }})
+                        </option>
+                        {% else %}
+                        <option value="">No registered land parcels found</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Target Crop *</label>
+                        <select id="profit-crop" name="crop_name" required class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            {% for c in crops_available %}
+                            <option value="{{ c }}">{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Season *</label>
+                        <select id="profit-season" name="season" required class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            {% for s in seasons %}
+                            <option value="{{ s }}">{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Custom Price Override if unmapped (Section 9) -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Custom / Contract Price Override (Rs/Quintal)</label>
+                    <input type="number" step="1" id="profit-custom-price" name="custom_price" placeholder="Leave blank to use latest AGMARKNET modal price"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <span class="text-[11px] text-gray-400">If your crop is not traded in the mandi or you have a contracted mill price, enter it here.</span>
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button type="submit" id="btn-profit-submit" class="btn-primary-gradient text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-md">
+                        <i class="fa-solid fa-calculator mr-2"></i> Compute Projected Profit
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Profit Statement Card -->
+        <div class="lg:col-span-6 space-y-6">
+            <div id="profit-result-card" class="bg-gradient-to-br from-amber-900 to-stone-900 text-white p-8 rounded-3xl shadow-xl hidden">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold warm-card/20 text-amber-200 mb-3">
+                    <i class="fa-solid fa-chart-line mr-1"></i> Pre-Season Financial Projection
+                </span>
+
+                <div class="flex justify-between items-baseline mb-4">
+                    <div>
+                        <p class="text-xs text-amber-200 uppercase font-semibold">Net Projected Profit</p>
+                        <h3 class="text-4xl font-black mt-0.5" id="res-net-profit">Rs. 0.00</h3>
+                    </div>
+                    <span class="text-xs bg-emerald-700/60 border border-emerald-500/40 px-2.5 py-1 rounded-lg text-emerald-100">
+                        Estimate Only
+                    </span>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-white/20 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-amber-200">Parcel & Acreage:</span>
+                        <strong class="text-white" id="res-plot-info">-</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-amber-200">Predicted Yield (Tonnes/Ha):</span>
+                        <strong class="text-white" id="res-pred-yield">-</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-amber-200">Total Harvest Volume:</span>
+                        <strong class="text-white" id="res-harvest-vol">-</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-amber-200">Mandi Price Applied:</span>
+                        <strong class="text-white" id="res-price-info">-</strong>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-white/10 text-sm">
+                        <span class="text-amber-200">Gross Projected Revenue:</span>
+                        <strong class="text-white font-bold" id="res-gross-revenue">Rs. 0.00</strong>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-amber-200">Parcel Operating Costs:</span>
+                        <strong class="text-rose-300 font-bold" id="res-total-costs">-Rs. 0.00</strong>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/20 text-[11px] text-amber-200 leading-relaxed" id="res-cost-note">
+                </div>
+            </div>
+
+            <div id="profit-placeholder-card" class="warm-card p-10 rounded-3xl border border-amber-200/70 text-center text-gray-400">
+                <i class="fa-solid fa-coins text-5xl mb-3 text-amber-300"></i>
+                <h4 class="font-bold text-gray-700">Calculate Crop Margin & Financial Returns</h4>
+                <p class="text-xs text-gray-400 max-w-xs mx-auto mt-1">Select a parcel and target crop to generate a customized profit projection.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('profit-calc-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-profit-submit');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Projecting...';
+
+        const customPriceVal = document.getElementById('profit-custom-price').value;
+        const payload = {
+            land_id: parseInt(document.getElementById('profit-land-id').value),
+            crop_name: document.getElementById('profit-crop').value,
+            season: document.getElementById('profit-season').value,
+            custom_price: customPriceVal ? parseFloat(customPriceVal) : null
+        };
+
+        fetch('/api/profit/estimate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-calculator mr-2"></i> Compute Projected Profit';
+
+            if (data.success) {
+                document.getElementById('res-net-profit').textContent = `Rs. ${data.net_profit.toLocaleString()}`;
+                document.getElementById('res-plot-info').textContent = `${data.land_name} (${data.area_acres} Acres / ${data.area_hectares} ha)`;
+                document.getElementById('res-pred-yield').textContent = `${data.predicted_yield_t_per_ha} T/ha`;
+                document.getElementById('res-harvest-vol').textContent = `${data.total_quintals} Quintals (${(data.total_quintals/10).toFixed(2)} Tonnes)`;
+                document.getElementById('res-price-info').textContent = data.price_per_quintal ? `Rs. ${data.price_per_quintal}/q (${data.price_date_used})` : 'Custom Price Required';
+                document.getElementById('res-gross-revenue').textContent = `Rs. ${data.revenue.toLocaleString()}`;
+                document.getElementById('res-total-costs').textContent = `-Rs. ${data.costs.toLocaleString()}`;
+                document.getElementById('res-cost-note').textContent = `${data.expenses_note} ${data.disclaimer}`;
+
+                document.getElementById('profit-result-card').classList.remove('hidden');
+                document.getElementById('profit-placeholder-card').classList.add('hidden');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = 'Compute Projected Profit';
+            alert('Estimation error: ' + err);
+        });
+    });
+</script>
+{% endblock %}

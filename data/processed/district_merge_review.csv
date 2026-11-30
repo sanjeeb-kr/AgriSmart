@@ -1,0 +1,7 @@
+state,district_1,district_2,similarity,count_1,count_2
+Chhattisgarh,Bilaspur,Bijapur,0.8,20758,1729
+Chhattisgarh,Koria,Korba,0.8,1325,1041
+Manipur,Imphal West,Imphal East,0.9,2862,2507
+Uttar Pradesh,Saharanpur,Shahjahanpur,0.818,57942,24802
+Uttar Pradesh,Etawah,Etah,0.8,38726,24424
+West Bengal,Medinipur (E),Medinipur (W),0.9,14799,12516

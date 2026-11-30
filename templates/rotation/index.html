@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Rotation Planner - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Crop Rotation Planner</h1>
+        </div>
+        <form action="/rotation" method="GET" class="flex gap-2">
+            <select name="crop" onchange="this.form.submit()" class="px-4 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                <option value="">-- Choose Standing Crop --</option>
+                {% for r in all_rules %}
+                <option value="{{ r.crop }}" {% if selected_rule and selected_rule.crop == r.crop %}selected{% endif %}>
+                    {{ r.crop }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    {% if selected_rule %}
+    <!-- 3-Year Timeline Graphic (Section 9) -->
+    <div class="warm-card p-8 rounded-3xl border border-amber-200/70 shadow-sm space-y-6">
+        <h3 class="text-lg font-bold text-gray-800 flex items-center">
+            <i class="fa-solid fa-arrows-spin text-amber-700 mr-2"></i> Scientific Rotation Cycle for: <span class="text-amber-800 ml-1.5">{{ selected_rule.crop }}</span>
+        </h3>
+
+        <!-- Interactive 3-Year Visual Timeline -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+            <!-- Year 1: Base Crop -->
+            <div class="p-6 rounded-2xl bg-amber-100/70 border border-amber-200 relative">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white mb-2">Year 1 (Current)</span>
+                <h4 class="text-xl font-extrabold text-gray-900">{{ selected_rule.crop }}</h4>
+                <p class="text-xs text-gray-600 mt-2">Primary season cultivation. Extracts targeted macronutrients from root zone.</p>
+            </div>
+
+            <!-- Year 2: Successor Crops -->
+            <div class="p-6 rounded-2xl bg-amber-50 border border-amber-200 relative">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white mb-2">Year 2 (Recommended)</span>
+                <h4 class="text-xl font-extrabold text-gray-900">{{ selected_rule.next_crops.split(',')[0] if ',' in selected_rule.next_crops else selected_rule.next_crops }}</h4>
+                <p class="text-xs text-gray-600 mt-2">Nitrogen-fixation or pest barrier phase to remediate root zone microbiology.</p>
+            </div>
+
+            <!-- Year 3: Alternating Crop -->
+            <div class="p-6 rounded-2xl bg-blue-50 border border-blue-200 relative">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white mb-2">Year 3 (Follow-up)</span>
+                <h4 class="text-xl font-extrabold text-gray-900">{{ selected_rule.next_crops.split(',')[1] if ',' in selected_rule.next_crops and selected_rule.next_crops.split(',')|length > 1 else 'Summer Green Manure' }}</h4>
+                <p class="text-xs text-gray-600 mt-2">Completes cycle; balances soil profile for maximum subsequent cereal yield.</p>
+            </div>
+        </div>
+
+        <!-- Agronomic Justification & Benefits -->
+        <div class="p-5 rounded-2xl bg-gray-50 border border-amber-200/70 text-xs text-gray-700 space-y-2">
+            <h4 class="font-bold text-gray-900 text-sm">Agronomic Justification:</h4>
+            <p class="leading-relaxed">{{ selected_rule.reason }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- All Rules Reference Grid -->
+    <div>
+        <h3 class="font-bold text-lg text-gray-800 mb-4">Complete Rotation Directory</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for rule in all_rules %}
+            <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h4 class="font-bold text-base text-gray-900 mb-1">{{ rule.crop }}</h4>
+                    <p class="text-xs text-amber-800 font-semibold mb-2">Next Best Crops: {{ rule.next_crops }}</p>
+                    <p class="text-xs text-gray-500 line-clamp-3">{{ rule.reason }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-amber-200/70 flex justify-end">
+                    <a href="/rotation?crop={{ rule.crop }}" class="text-xs font-bold text-amber-700 hover:underline">
+                        View 3-Year Cycle &rarr;
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

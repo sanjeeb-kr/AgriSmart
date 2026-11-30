@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AgriSmart - AI-ML Smart Farming Platform{% endblock %}</title>
+    <!-- Modern Google Fonts: Plus Jakarta Sans & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#d97706',       /* amber-600 */
+                        primaryHover: '#b45309',  /* amber-700 */
+                        primaryDeep: '#78350f',   /* amber-900 */
+                        warmBeige: '#f7f2ea',
+                        warmCard: '#fffdfa',
+                        accentAmber: '#f59e0b',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/custom.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col font-sans text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Floating Pill Navbar Container -->
+    <header class="sticky top-4 z-50 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <nav class="nav-floating-pill rounded-3xl px-5 sm:px-8 py-3 transition-all duration-300">
+            <div class="flex items-center justify-between gap-3 sm:gap-6">
+                
+                <!-- 1. AgriSmart Brand Logo -->
+                <div class="flex-shrink-0">
+                    <a href="/" class="flex items-center space-x-3 group py-0.5">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 flex items-center justify-center text-white shadow-lg shadow-amber-500/30 group-hover:scale-105 group-hover:rotate-3 transition-transform duration-300">
+                            <i class="fa-solid fa-wheat-awn text-xl sm:text-2xl"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-2xl sm:text-3xl font-display font-extrabold tracking-tight bg-gradient-to-r from-stone-900 via-amber-900 to-amber-700 bg-clip-text text-transparent">AgriSmart</span>
+                            <span class="text-[10px] sm:text-[11px] font-bold text-amber-800 tracking-widest uppercase -mt-0.5">Smart Farming AI</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 2. Primary Navigation Links (Ordered exactly as requested) -->
+                {% if user %}
+                <div class="hidden lg:flex items-center justify-center flex-1">
+                    <div class="flex items-center space-x-1 sm:space-x-1.5">
+                        <!-- Dashboard -->
+                        <a href="/dashboard" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center {% if request.url.path == '/dashboard' %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %}">
+                            <i class="fa-solid fa-chart-pie mr-2 text-base text-amber-600"></i> Dashboard
+                        </a>
+
+                        <!-- Mandi Prices -->
+                        <a href="/mandi" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center {% if '/mandi' in request.url.path %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %}">
+                            <i class="fa-solid fa-store mr-2 text-base text-amber-600"></i> Mandi Prices
+                        </a>
+
+                        <!-- AI Advisory -->
+                        <a href="/recommend" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center {% if '/recommend' in request.url.path %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %}">
+                            <i class="fa-solid fa-brain mr-2 text-base text-amber-600"></i> AI Advisory
+                        </a>
+
+                        <!-- Yield Predictor -->
+                        <a href="/yield" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center {% if '/yield' in request.url.path %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %}">
+                            <i class="fa-solid fa-wheat-awn mr-2 text-base text-amber-600"></i> Yield Predictor
+                        </a>
+
+                        <!-- Weather Portal -->
+                        <a href="/weather" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center {% if '/weather' in request.url.path %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %}">
+                            <i class="fa-solid fa-cloud-sun mr-2 text-base text-amber-600"></i> Weather
+                        </a>
+
+                        <!-- Schemes -->
+                        <a href="/schemes" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center {% if '/schemes' in request.url.path %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %}">
+                            <i class="fa-solid fa-hand-holding-dollar mr-2 text-base text-amber-600"></i> Schemes
+                        </a>
+
+                        <!-- Advisory Dropdown (Contains: Farm Plots, Finance, Profit, Crop Calendar, Land Preparation, Rotation Planner) -->
+                        <div class="relative dropdown-container" id="advisory-dropdown-container">
+                            <button id="advisory-menu-btn" type="button" class="px-3.5 py-2 rounded-2xl text-sm font-semibold tracking-normal transition-all flex items-center space-x-1.5 {% if request.url.path in ['/land', '/finance', '/profit', '/calendar', '/land-prep', '/rotation'] %}bg-amber-100/90 text-amber-900 font-bold shadow-sm{% else %}text-stone-700 hover:text-amber-800 hover:bg-amber-50/80{% endif %} focus:outline-none">
+                                <i class="fa-solid fa-compass text-amber-600 text-base"></i>
+                                <span>Advisory</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] ml-1 text-stone-500"></i>
+                            </button>
+                            <!-- Dropdown Menu -->
+                            <div id="advisory-menu-dropdown" class="dropdown-menu absolute right-0 top-full pt-3 w-64 hidden z-50">
+                                <div class="bg-[#fffdfa] rounded-2xl shadow-xl border border-amber-200/90 py-2 p-1.5 space-y-0.5">
+                                    <a href="/land" class="flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.url.path == '/land' %}bg-amber-100 text-amber-900{% else %}text-stone-700 hover:bg-amber-50 hover:text-amber-800{% endif %}">
+                                        <i class="fa-solid fa-map-location-dot w-6 text-amber-600 mr-2 text-base"></i> Farm Plots
+                                    </a>
+                                    <a href="/finance" class="flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.url.path == '/finance' %}bg-amber-100 text-amber-900{% else %}text-stone-700 hover:bg-amber-50 hover:text-amber-800{% endif %}">
+                                        <i class="fa-solid fa-wallet w-6 text-amber-600 mr-2 text-base"></i> Finance
+                                    </a>
+                                    <a href="/profit" class="flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.url.path == '/profit' %}bg-amber-100 text-amber-900{% else %}text-stone-700 hover:bg-amber-50 hover:text-amber-800{% endif %}">
+                                        <i class="fa-solid fa-calculator w-6 text-amber-600 mr-2 text-base"></i> Profit Estimator
+                                    </a>
+                                    <a href="/calendar" class="flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.url.path == '/calendar' %}bg-amber-100 text-amber-900{% else %}text-stone-700 hover:bg-amber-50 hover:text-amber-800{% endif %}">
+                                        <i class="fa-solid fa-calendar-days w-6 text-amber-600 mr-2 text-base"></i> Crop Calendar
+                                    </a>
+                                    <a href="/land-prep" class="flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.url.path == '/land-prep' %}bg-amber-100 text-amber-900{% else %}text-stone-700 hover:bg-amber-50 hover:text-amber-800{% endif %}">
+                                        <i class="fa-solid fa-trowel w-6 text-amber-600 mr-2 text-base"></i> Land Preparation
+                                    </a>
+                                    <a href="/rotation" class="flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.url.path == '/rotation' %}bg-amber-100 text-amber-900{% else %}text-stone-700 hover:bg-amber-50 hover:text-amber-800{% endif %}">
+                                        <i class="fa-solid fa-arrows-spin w-6 text-amber-600 mr-2 text-base"></i> Rotation Planner
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- 3. Profile Button (Circular avatar, username underneath, borderless) -->
+                <div class="flex items-center flex-shrink-0">
+                    {% if user %}
+                    <div class="relative dropdown-container" id="user-dropdown-container">
+                        <button id="user-menu-btn" type="button" class="flex flex-col items-center justify-center p-1 group focus:outline-none transition-transform hover:scale-105">
+                            <!-- Circular Avatar with no border -->
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 text-white flex items-center justify-center font-bold text-sm uppercase shadow-md shadow-amber-600/30">
+                                {{ user.username[0] }}
+                            </div>
+                            <!-- Username displayed underneath without border -->
+                            <div class="flex items-center space-x-1 mt-0.5">
+                                <span class="text-[11px] font-bold text-stone-700 group-hover:text-amber-800 leading-tight max-w-[75px] truncate">{{ user.username }}</span>
+                                <i class="fa-solid fa-chevron-down text-[8px] text-stone-400 group-hover:text-amber-700"></i>
+                            </div>
+                        </button>
+                        <!-- Dropdown -->
+                        <div id="user-menu-dropdown" class="dropdown-menu absolute right-0 top-full pt-3 w-56 hidden z-50">
+                            <div class="bg-[#fffdfa] rounded-2xl shadow-xl border border-amber-200/90 py-2 p-1.5">
+                                <div class="px-4 py-2 border-b border-amber-100 mb-1">
+                                    <p class="text-[10px] uppercase font-bold tracking-wider text-stone-500">Signed in as</p>
+                                    <p class="text-sm font-bold text-stone-800 truncate">{{ user.email }}</p>
+                                </div>
+                                {% if user.is_admin %}
+                                <a href="/admin" class="flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-800">
+                                    <i class="fa-solid fa-screwdriver-wrench w-5 text-amber-600 mr-2"></i> Admin Panel
+                                </a>
+                                {% endif %}
+                                <a href="/dashboard" class="flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-800">
+                                    <i class="fa-solid fa-chart-pie w-5 text-amber-600 mr-2"></i> Dashboard
+                                </a>
+                                <a href="/land" class="flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-800">
+                                    <i class="fa-solid fa-map-location-dot w-5 text-amber-600 mr-2"></i> My Farm Plots
+                                </a>
+                                <div class="border-t border-amber-100 my-1"></div>
+                                <a href="/logout" class="flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50">
+                                    <i class="fa-solid fa-arrow-right-from-bracket w-5 mr-2"></i> Log Out
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="/login" class="text-sm font-bold text-stone-700 hover:text-amber-800 px-4 py-2.5 rounded-xl hover:bg-amber-100/50 transition-colors">Log in</a>
+                    <a href="/register" class="btn-primary-gradient text-white text-sm font-bold px-5 py-2.5 rounded-2xl shadow-md">Get Started</a>
+                    {% endif %}
+
+                    <!-- Mobile / Tablet Hamburger Button -->
+                    <button id="mobile-menu-btn" class="lg:hidden ml-2 p-2.5 rounded-2xl text-stone-700 hover:text-amber-800 hover:bg-amber-100/60 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Menu Dropdown -->
+            <div id="mobile-menu" class="hidden lg:hidden border-t border-amber-200/80 bg-[#fffdfa]/95 rounded-2xl mt-3 p-3 space-y-1">
+                {% if user %}
+                <a href="/dashboard" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">Dashboard</a>
+                <a href="/mandi" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">Mandi Prices</a>
+                <a href="/recommend" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">AI Advisory</a>
+                <a href="/yield" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">Yield Predictor</a>
+                <a href="/weather" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">Weather</a>
+                <a href="/schemes" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">Schemes</a>
+
+                <div class="py-1 border-t border-amber-100 my-1">
+                    <span class="px-3 text-[10px] font-bold text-amber-700 uppercase tracking-wider">Advisory Modules</span>
+                    <a href="/land" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">
+                        <i class="fa-solid fa-map-location-dot w-5 text-amber-600 mr-1.5"></i> Farm Plots
+                    </a>
+                    <a href="/finance" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">
+                        <i class="fa-solid fa-wallet w-5 text-amber-600 mr-1.5"></i> Finance
+                    </a>
+                    <a href="/profit" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">
+                        <i class="fa-solid fa-calculator w-5 text-amber-600 mr-1.5"></i> Profit Estimator
+                    </a>
+                    <a href="/calendar" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">
+                        <i class="fa-solid fa-calendar-days w-5 text-amber-600 mr-1.5"></i> Crop Calendar
+                    </a>
+                    <a href="/land-prep" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">
+                        <i class="fa-solid fa-trowel w-5 text-amber-600 mr-1.5"></i> Land Preparation
+                    </a>
+                    <a href="/rotation" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50 hover:text-amber-900">
+                        <i class="fa-solid fa-arrows-spin w-5 text-amber-600 mr-1.5"></i> Rotation Planner
+                    </a>
+                </div>
+                <div class="border-t border-amber-100 pt-2">
+                    <a href="/logout" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50">Log out</a>
+                </div>
+                {% else %}
+                <a href="/login" class="block px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">Log in</a>
+                <a href="/register" class="block px-3.5 py-2 rounded-xl text-sm font-bold text-amber-700 hover:text-amber-800">Register Free</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow pt-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer with warm styling -->
+    <footer class="mt-16 py-8 warm-card border-t border-amber-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex justify-center items-center">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white text-xs shadow-sm">
+                    <i class="fa-solid fa-wheat-awn"></i>
+                </div>
+                <span class="font-display font-extrabold text-stone-800 text-sm tracking-tight">AgriSmart</span>
+                <span class="text-xs text-stone-500">| AI-ML Smart Farming Platform</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (menuBtn && mobileMenu) {
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // Robust dropdown controller
+        function setupDropdown(containerId, btnId, menuId) {
+            const container = document.getElementById(containerId);
+            const btn = document.getElementById(btnId);
+            const menu = document.getElementById(menuId);
+            if (!container || !btn || !menu) return;
+
+            function show() {
+                document.querySelectorAll('.dropdown-menu').forEach(m => {
+                    if (m !== menu) m.classList.add('hidden');
+                });
+                menu.classList.remove('hidden');
+            }
+
+            function hide() {
+                menu.classList.add('hidden');
+            }
+
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (menu.classList.contains('hidden')) {
+                    show();
+                } else {
+                    hide();
+                }
+            });
+
+            container.addEventListener('mouseleave', () => {
+                hide();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!container.contains(e.target)) {
+                    hide();
+                }
+            });
+        }
+
+        setupDropdown('advisory-dropdown-container', 'advisory-menu-btn', 'advisory-menu-dropdown');
+        setupDropdown('user-dropdown-container', 'user-menu-btn', 'user-menu-dropdown');
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

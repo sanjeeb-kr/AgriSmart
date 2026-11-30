@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Government Schemes - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Government Agricultural Schemes</h1>
+        </div>
+        <a href="https://www.myscheme.gov.in/search/category/Agriculture,Rural%20&%20Environment" target="_blank" rel="noopener noreferrer"
+           class="text-xs font-semibold px-4 py-2 rounded-xl border border-amber-200 text-amber-800 hover:bg-amber-100/70 shadow-sm flex items-center">
+            <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i> MyScheme Portal
+        </a>
+    </div>
+
+    <!-- Recommended for You Row (Section 9) -->
+    {% if recommended_schemes %}
+    <div>
+        <div class="flex items-center space-x-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <h3 class="font-bold text-base text-gray-800">Recommended for Your Landholding</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for s in recommended_schemes %}
+            <div class="bg-gradient-to-br from-green-50 to-emerald-50/50 p-6 rounded-3xl border border-amber-200/80 shadow-sm flex flex-col justify-between">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600 text-white mb-2">
+                        {{ s.category }}
+                    </span>
+                    <h4 class="font-bold text-gray-900 text-base mb-1.5">{{ s.name }}</h4>
+                    <p class="text-xs text-gray-600 line-clamp-3 mb-4">{{ s.description }}</p>
+                </div>
+                <div>
+                    <div class="pt-3 border-t border-amber-200/60 flex items-center justify-between text-xs">
+                        <span class="text-gray-500">Applicable: <strong class="text-gray-700">{{ s.applicable_states }}</strong></span>
+                        <a href="{{ s.official_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-800 hover:underline">
+                            Apply Online &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search & Filter Controls -->
+    <div class="warm-card p-6 rounded-3xl border border-amber-200/70 shadow-sm space-y-4">
+        <form action="/schemes" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-6">
+                <input type="text" name="query" value="{{ search_query }}" placeholder="Search schemes by name, keyword, or benefits..."
+                    class="w-full px-4 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div class="sm:col-span-3">
+                <select name="category" onchange="this.form.submit()" class="w-full px-3 py-2.5 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sm:col-span-3">
+                <button type="submit" class="w-full btn-primary-gradient text-white text-xs font-semibold py-3 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Search Schemes
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Schemes Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for s in schemes %}
+        <div class="warm-card p-6 rounded-3xl border border-amber-200/70 shadow-sm card-hover-lift flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start mb-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700">
+                        {{ s.category }}
+                    </span>
+                    <span class="text-[10px] text-gray-400">
+                        Last verified: {{ s.last_verified or 'Pending student verification' }}
+                    </span>
+                </div>
+                <h3 class="font-bold text-gray-900 text-base mb-2">{{ s.name }}</h3>
+                <p class="text-xs text-gray-500 mb-4 line-clamp-3">{{ s.description }}</p>
+
+                <div class="space-y-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-2xl mb-4">
+                    <p><strong class="text-gray-800">Eligibility:</strong> {{ s.eligibility[:120] }}...</p>
+                    <p><strong class="text-gray-800">Benefits:</strong> {{ s.benefits[:120] }}...</p>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-amber-200/70 flex items-center justify-between text-xs">
+                <span class="text-gray-400">States: <strong class="text-gray-700">{{ s.applicable_states }}</strong></span>
+                <a href="{{ s.official_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-700 hover:text-amber-900 flex items-center">
+                    Official Portal <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full py-12 text-center text-gray-400 warm-card rounded-3xl border border-dashed border-amber-200/80">
+            <i class="fa-solid fa-hand-holding-dollar text-3xl mb-2 text-gray-300"></i>
+            <p class="text-sm">No schemes matched your search criteria.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Footnote -->
+    <div class="p-4 rounded-2xl bg-gray-100/70 text-center text-xs text-gray-500">
+        <i class="fa-solid fa-circle-exclamation mr-1 text-gray-400"></i>
+        Disclaimer: Advisory only. Terms and guidelines are subject to government revisions. Confirm details on official ministry portals.
+    </div>
+</div>
+{% endblock %}

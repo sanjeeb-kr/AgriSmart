@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Land Preparation Guide - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Land Preparation Advisory</h1>
+        </div>
+        <form action="/land-prep" method="GET" class="flex flex-wrap gap-2">
+            <select name="soil_type" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                {% for s in all_soils %}
+                <option value="{{ s }}" {% if selected_soil.lower() == s.lower() %}selected{% endif %}>{{ s }} Soil</option>
+                {% endfor %}
+            </select>
+            <select name="crop" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                {% for c in all_crops %}
+                <option value="{{ c }}" {% if selected_crop.lower() == c.lower() %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    {% if guide %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 warm-card p-8 rounded-3xl border border-amber-200/70 shadow-sm space-y-6">
+            <div class="flex items-center justify-between border-b border-amber-200/70 pb-4">
+                <div>
+                    <span class="text-xs font-bold text-amber-800 bg-amber-100/70 px-2.5 py-1 rounded-full border border-amber-200">
+                        {{ guide.soil_type }} Soil &bull; {{ guide.crop }}
+                    </span>
+                    <h3 class="text-xl font-extrabold text-gray-900 mt-2">Recommended Step-by-Step Tillage Protocol</h3>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                {% for step in steps_list %}
+                <div class="flex items-start space-x-3 p-4 rounded-2xl bg-gray-50/80 border border-amber-200/70">
+                    <div class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                        {{ loop.index }}
+                    </div>
+                    <p class="text-sm text-gray-700 leading-relaxed">{{ step }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-gradient-to-br from-amber-900 to-stone-900 text-white p-6 rounded-3xl shadow-xl">
+                <h4 class="font-bold text-base mb-2 flex items-center">
+                    <i class="fa-solid fa-flask-vial mr-2 text-amber-300"></i> Soil Specific Characteristics
+                </h4>
+                <p class="text-xs text-amber-100 leading-relaxed">{{ guide.soil_note }}</p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+                <p class="font-bold text-amber-800"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Extension Note</p>
+                <p>Advisory only, confirm with your local Krishi Vigyan Kendra (KVK) before major mechanical subsoiling or laser levelling operations.</p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="py-16 text-center warm-card rounded-3xl border border-dashed border-amber-200/80 text-gray-400">
+        <i class="fa-solid fa-trowel text-4xl mb-2 text-gray-300"></i>
+        <h4 class="font-bold text-gray-700">Guide Not Available for this Combination</h4>
+        <p class="text-xs text-gray-400 mt-1">Please select another soil texture or target crop from the dropdowns above.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

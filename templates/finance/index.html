@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Farm Finance & Bookkeeping - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Farm Finance & Ledger</h1>
+        </div>
+        <button onclick="document.getElementById('add-tx-modal').classList.remove('hidden')" class="btn-primary-gradient text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm">
+            <i class="fa-solid fa-plus mr-1.5"></i> Log Transaction
+        </button>
+    </div>
+
+    <!-- 3 Summary Cards (Section 9) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm card-hover-lift">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Farm Income</p>
+            <h3 class="text-3xl font-black text-amber-800 mt-1">Rs. {{ "{:,.2f}".format(total_income) }}</h3>
+            <p class="text-xs text-gray-400 mt-2">Crop sales & government subsidies</p>
+        </div>
+        <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm card-hover-lift">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Operating Expenses</p>
+            <h3 class="text-3xl font-black text-red-600 mt-1">Rs. {{ "{:,.2f}".format(total_expense) }}</h3>
+            <p class="text-xs text-gray-400 mt-2">Seeds, fertilizer, labour, diesel & transport</p>
+        </div>
+        <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm card-hover-lift">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Net Farm Profit</p>
+            <h3 class="text-3xl font-black {% if net_profit >= 0 %}text-amber-800{% else %}text-red-600{% endif %} mt-1">
+                Rs. {{ "{:,.2f}".format(net_profit) }}
+            </h3>
+            <p class="text-xs text-gray-400 mt-2">Net cash surplus across all parcels</p>
+        </div>
+    </div>
+
+    <!-- Charts Grid (Section 9) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Doughnut: Expenses by Category -->
+        <div class="lg:col-span-5 warm-card p-6 rounded-3xl border border-amber-200/70 shadow-sm space-y-4">
+            <h3 class="font-bold text-lg text-gray-800">Expenses by Category</h3>
+            <div class="h-64 flex items-center justify-center">
+                <canvas id="expenseDoughnutChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Bar: Monthly Income vs Expenses -->
+        <div class="lg:col-span-7 warm-card p-6 rounded-3xl border border-amber-200/70 shadow-sm space-y-4">
+            <h3 class="font-bold text-lg text-gray-800">Monthly Cash Flow (Income vs Expense)</h3>
+            <div class="h-64">
+                <canvas id="monthlyCashflowChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction History Table with Delete -->
+    <div class="warm-card rounded-3xl border border-amber-200/70 shadow-sm p-6 space-y-4">
+        <h3 class="font-bold text-lg text-gray-800">Transaction History</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+                <thead class="bg-gray-50 text-gray-500 uppercase">
+                    <tr>
+                        <th class="py-3 px-3">Date</th>
+                        <th class="py-3 px-3">Type</th>
+                        <th class="py-3 px-3">Category</th>
+                        <th class="py-3 px-3">Description</th>
+                        <th class="py-3 px-3 text-right">Amount</th>
+                        <th class="py-3 px-3 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for t in transactions %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-3 whitespace-nowrap">{{ t.date }}</td>
+                        <td class="py-3 px-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if t.type == 'Income' %}bg-amber-100 text-amber-900{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ t.type }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 font-semibold text-gray-800">{{ t.category }}</td>
+                        <td class="py-3 px-3 text-gray-500">{{ t.description or '-' }}</td>
+                        <td class="py-3 px-3 text-right font-bold {% if t.type == 'Income' %}text-amber-800{% else %}text-red-600{% endif %}">
+                            {% if t.type == 'Income' %}+{% else %}-{% endif %}Rs. {{ "{:,.2f}".format(t.amount) }}
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <form action="/finance/transaction/delete/{{ t.id }}" method="POST" onsubmit="return confirm('Delete this record?');">
+                                <button type="submit" class="text-gray-400 hover:text-red-600">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-gray-400">No transactions recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Log Transaction Modal (Category dynamically changes with type) -->
+<div id="add-tx-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="warm-card rounded-3xl max-w-md w-full p-6 shadow-2xl border border-amber-200/70 space-y-4">
+        <div class="flex justify-between items-center border-b border-amber-200/70 pb-3">
+            <h3 class="font-bold text-lg text-gray-800">Log Farm Transaction</h3>
+            <button onclick="document.getElementById('add-tx-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form action="/finance/transaction/create" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Transaction Type *</label>
+                <select id="tx-type" name="type" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <option value="Expense">Expense (Input / Cost)</option>
+                    <option value="Income">Income (Sale / Subsidy)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Category *</label>
+                <select id="tx-category" name="category" required class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Amount (Rs) *</label>
+                <input type="number" step="0.01" name="amount" required placeholder="e.g. 4500"
+                    class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Date *</label>
+                <input type="date" name="tx_date" required value="{{ '' }}"
+                    class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Associated Land Parcel (Optional)</label>
+                <select name="land_id" class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <option value="">General Farm Expense / Unassigned</option>
+                    {% for l in user_lands %}
+                    <option value="{{ l.id }}">{{ l.name }} ({{ l.area_acres }} Acres)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Notes / Description</label>
+                <input type="text" name="description" placeholder="e.g. Purchase of 4 bags DAP"
+                    class="w-full px-3 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div class="pt-3 border-t border-amber-200/70 flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('add-tx-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-gray-600 text-xs font-semibold hover:bg-gray-100">Cancel</button>
+                <button type="submit" class="btn-primary-gradient text-white text-xs font-semibold px-5 py-2 rounded-xl">Save Transaction</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const incomeCategories = {{ income_categories|tojson }};
+    const expenseCategories = {{ expense_categories|tojson }};
+
+    const typeSelect = document.getElementById('tx-type');
+    const catSelect = document.getElementById('tx-category');
+
+    function updateCategories() {
+        const isIncome = typeSelect.value === 'Income';
+        const list = isIncome ? incomeCategories : expenseCategories;
+        catSelect.innerHTML = '';
+        list.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            catSelect.appendChild(opt);
+        });
+    }
+
+    typeSelect.addEventListener('change', updateCategories);
+    updateCategories();
+
+    // Set today's date in modal
+    const dateInput = document.querySelector('input[name="tx_date"]');
+    if (dateInput) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    // Chart 1: Doughnut Chart
+    const catLabels = {{ expense_cat_labels|tojson }};
+    const catValues = {{ expense_cat_values|tojson }};
+    const ctxDoughnut = document.getElementById('expenseDoughnutChart').getContext('2d');
+    new Chart(ctxDoughnut, {
+        type: 'doughnut',
+        data: {
+            labels: catLabels,
+            datasets: [{
+                data: catValues,
+                backgroundColor: [
+                    '#16a34a', '#3b82f6', '#f59e0b', '#ec4899',
+                    '#8b5cf6', '#14b8a6', '#f97316', '#64748b'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right' } }
+        }
+    });
+
+    // Chart 2: Monthly Cash Flow
+    const mLabels = {{ months_sorted|tojson }};
+    const mIncomes = {{ monthly_incomes|tojson }};
+    const mExpenses = {{ monthly_expenses|tojson }};
+    const ctxCashflow = document.getElementById('monthlyCashflowChart').getContext('2d');
+    new Chart(ctxCashflow, {
+        type: 'bar',
+        data: {
+            labels: mLabels,
+            datasets: [
+                {
+                    label: 'Income',
+                    data: mIncomes,
+                    backgroundColor: '#16a34a',
+                    borderRadius: 6
+                },
+                {
+                    label: 'Expense',
+                    data: mExpenses,
+                    backgroundColor: '#ef4444',
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+</script>
+{% endblock %}

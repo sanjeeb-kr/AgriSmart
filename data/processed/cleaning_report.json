@@ -1,0 +1,25 @@
+{
+  "files_processed": [
+    "mandi_daily_2021.parquet",
+    "mandi_daily_2022.parquet",
+    "mandi_daily_2023.parquet",
+    "mandi_daily_2024.parquet",
+    "mandi_daily_2025.parquet"
+  ],
+  "total_rows_read": 24074162,
+  "rows_dropped_unmapped_state": 0,
+  "rows_dropped_invalid_price": 0,
+  "rows_dropped_invalid_date": 0,
+  "rows_dropped_non_dominant_variety": 0,
+  "rows_dropped_spikes": 0,
+  "rows_retained_cleaned": 36947033,
+  "unmapped_states": {},
+  "unique_states_before": 32,
+  "unique_states_after": 36,
+  "unique_districts_before": 602,
+  "unique_districts_after": 905,
+  "unique_markets_before": 5814,
+  "unique_markets_after": 5939,
+  "unique_commodities_before": 363,
+  "unique_commodities_after": 361
+}

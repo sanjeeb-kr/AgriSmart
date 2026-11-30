@@ -1,0 +1,212 @@
+{
+  "Onion": {
+    "supported": true,
+    "model_wape_h7": 0.1517,
+    "typical_pct_err": 0.0694,
+    "pct_err_p10": 0.009,
+    "pct_err_p90": 0.259
+  },
+  "Potato": {
+    "supported": true,
+    "model_wape_h7": 0.1521,
+    "typical_pct_err": 0.0606,
+    "pct_err_p10": 0.0095,
+    "pct_err_p90": 0.243
+  },
+  "Tomato": {
+    "supported": true,
+    "model_wape_h7": 0.2092,
+    "typical_pct_err": 0.1297,
+    "pct_err_p10": 0.0187,
+    "pct_err_p90": 0.3962
+  },
+  "Wheat": {
+    "supported": true,
+    "model_wape_h7": 0.0358,
+    "typical_pct_err": 0.0212,
+    "pct_err_p10": 0.0034,
+    "pct_err_p90": 0.0739
+  },
+  "Paddy (Dhan) (Common)": {
+    "supported": true,
+    "model_wape_h7": 0.0589,
+    "typical_pct_err": 0.0237,
+    "pct_err_p10": 0.0027,
+    "pct_err_p90": 0.1377
+  },
+  "Brinjal": {
+    "supported": true,
+    "model_wape_h7": 0.2165,
+    "typical_pct_err": 0.1124,
+    "pct_err_p10": 0.0165,
+    "pct_err_p90": 0.4033
+  },
+  "Green Chilli": {
+    "supported": true,
+    "model_wape_h7": 0.1665,
+    "typical_pct_err": 0.0983,
+    "pct_err_p10": 0.0136,
+    "pct_err_p90": 0.3311
+  },
+  "Bhindi (Ladies Finger)": {
+    "supported": true,
+    "model_wape_h7": 0.2079,
+    "typical_pct_err": 0.1173,
+    "pct_err_p10": 0.0175,
+    "pct_err_p90": 0.415
+  },
+  "Cauliflower": {
+    "supported": true,
+    "model_wape_h7": 0.2313,
+    "typical_pct_err": 0.1264,
+    "pct_err_p10": 0.0181,
+    "pct_err_p90": 0.4906
+  },
+  "Cabbage": {
+    "supported": true,
+    "model_wape_h7": 0.1775,
+    "typical_pct_err": 0.1064,
+    "pct_err_p10": 0.0154,
+    "pct_err_p90": 0.3906
+  },
+  "Cucumbar (Kheera)": {
+    "supported": true,
+    "model_wape_h7": 0.1662,
+    "typical_pct_err": 0.1088,
+    "pct_err_p10": 0.0159,
+    "pct_err_p90": 0.3781
+  },
+  "Garlic": {
+    "supported": true,
+    "model_wape_h7": 0.1654,
+    "typical_pct_err": 0.0834,
+    "pct_err_p10": 0.0106,
+    "pct_err_p90": 0.3695
+  },
+  "Ginger (Green)": {
+    "supported": true,
+    "model_wape_h7": 0.1712,
+    "typical_pct_err": 0.0611,
+    "pct_err_p10": 0.008,
+    "pct_err_p90": 0.2476
+  },
+  "Carrot": {
+    "supported": true,
+    "model_wape_h7": 0.2059,
+    "typical_pct_err": 0.0946,
+    "pct_err_p10": 0.0154,
+    "pct_err_p90": 0.3443
+  },
+  "Bitter Gourd": {
+    "supported": true,
+    "model_wape_h7": 0.1846,
+    "typical_pct_err": 0.0995,
+    "pct_err_p10": 0.0129,
+    "pct_err_p90": 0.3496
+  },
+  "Bottle Gourd": {
+    "supported": true,
+    "model_wape_h7": 0.1801,
+    "typical_pct_err": 0.104,
+    "pct_err_p10": 0.0139,
+    "pct_err_p90": 0.3959
+  },
+  "Apple": {
+    "supported": true,
+    "model_wape_h7": 0.1952,
+    "typical_pct_err": 0.0571,
+    "pct_err_p10": 0.0066,
+    "pct_err_p90": 0.2956
+  },
+  "Banana": {
+    "supported": true,
+    "model_wape_h7": 0.1457,
+    "typical_pct_err": 0.0475,
+    "pct_err_p10": 0.007,
+    "pct_err_p90": 0.2367
+  },
+  "Raddish": {
+    "supported": true,
+    "model_wape_h7": 0.2499,
+    "typical_pct_err": 0.1068,
+    "pct_err_p10": 0.015,
+    "pct_err_p90": 0.4587
+  },
+  "Capsicum": {
+    "supported": true,
+    "model_wape_h7": 0.182,
+    "typical_pct_err": 0.0962,
+    "pct_err_p10": 0.0157,
+    "pct_err_p90": 0.3659
+  },
+  "Pumpkin": {
+    "supported": true,
+    "model_wape_h7": 0.2022,
+    "typical_pct_err": 0.0889,
+    "pct_err_p10": 0.0123,
+    "pct_err_p90": 0.3387
+  },
+  "Beans": {
+    "supported": true,
+    "model_wape_h7": 0.2541,
+    "typical_pct_err": 0.1325,
+    "pct_err_p10": 0.0213,
+    "pct_err_p90": 0.4237
+  },
+  "Lemon": {
+    "supported": true,
+    "model_wape_h7": 0.1795,
+    "typical_pct_err": 0.0941,
+    "pct_err_p10": 0.0127,
+    "pct_err_p90": 0.3916
+  },
+  "Peas Wet": {
+    "supported": true,
+    "model_wape_h7": 0.2159,
+    "typical_pct_err": 0.1484,
+    "pct_err_p10": 0.0258,
+    "pct_err_p90": 0.5365
+  },
+  "Guava": {
+    "supported": true,
+    "model_wape_h7": 0.1912,
+    "typical_pct_err": 0.0848,
+    "pct_err_p10": 0.0143,
+    "pct_err_p90": 0.3466
+  },
+  "Papaya": {
+    "supported": true,
+    "model_wape_h7": 0.1646,
+    "typical_pct_err": 0.0518,
+    "pct_err_p10": 0.0091,
+    "pct_err_p90": 0.2685
+  },
+  "Pomegranate": {
+    "supported": true,
+    "model_wape_h7": 0.1357,
+    "typical_pct_err": 0.0464,
+    "pct_err_p10": 0.0064,
+    "pct_err_p90": 0.2577
+  },
+  "Mango": {
+    "supported": true,
+    "model_wape_h7": 0.3011,
+    "typical_pct_err": 0.1674,
+    "pct_err_p10": 0.0235,
+    "pct_err_p90": 0.5113
+  },
+  "Grapes": {
+    "supported": true,
+    "model_wape_h7": 0.2342,
+    "typical_pct_err": 0.0965,
+    "pct_err_p10": 0.0114,
+    "pct_err_p90": 0.3642
+  },
+  "Water Melon": {
+    "supported": true,
+    "model_wape_h7": 0.2712,
+    "typical_pct_err": 0.108,
+    "pct_err_p10": 0.0182,
+    "pct_err_p90": 0.3954
+  }
+}

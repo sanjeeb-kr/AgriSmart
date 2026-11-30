@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-16 text-center">
+    <div class="max-w-md w-full bg-white p-8 rounded-3xl border border-gray-100 shadow-xl space-y-4">
+        <div class="w-16 h-16 rounded-3xl bg-red-50 text-red-600 flex items-center justify-center text-3xl mx-auto shadow-inner">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h1 class="text-4xl font-extrabold text-gray-900">500</h1>
+        <h2 class="text-lg font-bold text-gray-700">Internal Server Error</h2>
+        <p class="text-xs text-gray-400">{{ error_detail or 'An unexpected error occurred while processing agricultural advisory calculations.' }}</p>
+        <div class="pt-4">
+            <a href="/dashboard" class="btn-primary-gradient text-white text-xs font-semibold px-6 py-2.5 rounded-xl shadow-md inline-block">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

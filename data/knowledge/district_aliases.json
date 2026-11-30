@@ -1,0 +1,52 @@
+{
+  "Maharashtra": {
+    "aurangabad": "Chhatrapati Sambhajinagar",
+    "chhatrapati sambhajinagar": "Chhatrapati Sambhajinagar",
+    "osmanabad": "Dharashiv",
+    "dharashiv": "Dharashiv",
+    "ahmednagar": "Ahilyanagar",
+    "ahilyanagar": "Ahilyanagar",
+    "beed": "Beed",
+    "bid": "Beed"
+  },
+  "Uttar Pradesh": {
+    "allahabad": "Prayagraj",
+    "prayagraj": "Prayagraj",
+    "faizabad": "Ayodhya",
+    "ayodhya": "Ayodhya"
+  },
+  "Haryana": {
+    "gurgaon": "Gurugram",
+    "gurugram": "Gurugram"
+  },
+  "Karnataka": {
+    "mysore": "Mysuru",
+    "mysuru": "Mysuru",
+    "belgaum": "Belagavi",
+    "belagavi": "Belagavi",
+    "bellary": "Ballari",
+    "ballari": "Ballari",
+    "gulbarga": "Kalaburagi",
+    "kalaburagi": "Kalaburagi",
+    "bijapur": "Vijayapura",
+    "vijayapura": "Vijayapura",
+    "shimoga": "Shivamogga",
+    "shivamogga": "Shivamogga",
+    "chikmagalur": "Chikkamagaluru",
+    "chikkamagaluru": "Chikkamagaluru",
+    "tumkur": "Tumakuru",
+    "tumakuru": "Tumakuru"
+  },
+  "Madhya Pradesh": {
+    "hoshangabad": "Narmadapuram",
+    "narmadapuram": "Narmadapuram"
+  },
+  "Odisha": {
+    "balasore": "Baleshwar",
+    "angul": "Anugul"
+  },
+  "Punjab": {
+    "muktsar": "Sri Muktsar Sahib",
+    "nawanshahr": "Shahid Bhagat Singh Nagar"
+  }
+}

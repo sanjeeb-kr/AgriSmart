@@ -1,0 +1,41 @@
+{
+  "state_aliases": {
+    "orissa": "odisha",
+    "pondicherry": "puducherry",
+    "uttaranchal": "uttarakhand",
+    "andaman and nicobar": "andaman and nicobar islands",
+    "dadra and nagar haveli": "dadra and nagar haveli and daman and diu",
+    "daman and diu": "dadra and nagar haveli and daman and diu",
+    "nct of delhi": "delhi"
+  },
+  "district_aliases": {
+    "bangalore": "bengaluru",
+    "bangalore urban": "bengaluru urban",
+    "bangalore rural": "bengaluru rural",
+    "belgaum": "belagavi",
+    "bellary": "ballari",
+    "bijapur": "vijayapura",
+    "gulbarga": "kalaburagi",
+    "mysore": "mysuru",
+    "shimoga": "shivamogga",
+    "mangalore": "dakshina kannada",
+    "chikmagalur": "chikkamagaluru",
+    "calicut": "kozhikode",
+    "cochin": "ernakulam",
+    "trivandrum": "thiruvananthapuram",
+    "quilon": "kollam",
+    "palghat": "palakkad",
+    "cannanore": "kannur",
+    "alleppey": "alappuzha",
+    "trichur": "thrissur",
+    "faizabad": "ayodhya",
+    "allahabad": "prayagraj",
+    "barabanki": "bara banki",
+    "bulandshahr": "bulandshahar",
+    "kanpur": "kanpur nagar",
+    "firozpur": "ferozepur",
+    "hoshiarpur": "hosiarpur",
+    "gurgaon": "gurugram",
+    "mewat": "nuh"
+  }
+}

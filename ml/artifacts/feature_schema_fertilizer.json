@@ -1,0 +1,241 @@
+{
+  "model_name": "Fertilizer Recommendation",
+  "fields": [
+    {
+      "name": "Soil_Type",
+      "label": "Soil Type",
+      "type": "category",
+      "categories": [
+        "Clay",
+        "Loamy",
+        "Sandy",
+        "Silt"
+      ],
+      "example": "Clay",
+      "group": "Soil Parameters",
+      "help": "Primary field soil texture"
+    },
+    {
+      "name": "Soil_pH",
+      "label": "Soil pH",
+      "type": "number",
+      "min": 3.5,
+      "max": 9.5,
+      "units": "pH (0-14)",
+      "example": 6.8,
+      "group": "Soil Parameters",
+      "help": "Acidity / alkalinity from Soil Health Card"
+    },
+    {
+      "name": "Soil_Moisture",
+      "label": "Soil Moisture",
+      "type": "number",
+      "min": 5.0,
+      "max": 90.0,
+      "units": "%",
+      "example": 38.0,
+      "group": "Soil Parameters",
+      "help": "Current volumetric moisture"
+    },
+    {
+      "name": "Organic_Carbon",
+      "label": "Organic Carbon",
+      "type": "number",
+      "min": 0.05,
+      "max": 2.5,
+      "units": "%",
+      "example": 0.65,
+      "group": "Soil Parameters",
+      "help": "Soil organic matter percentage"
+    },
+    {
+      "name": "Electrical_Conductivity",
+      "label": "Electrical Conductivity (EC)",
+      "type": "number",
+      "min": 0.05,
+      "max": 4.5,
+      "units": "dS/m",
+      "example": 1.1,
+      "group": "Soil Parameters",
+      "help": "Soil salinity indicator"
+    },
+    {
+      "name": "Nitrogen_Level",
+      "label": "Available Nitrogen (N)",
+      "type": "number",
+      "min": 10.0,
+      "max": 180.0,
+      "units": "kg/ha",
+      "example": 65.0,
+      "group": "Soil Parameters",
+      "help": "Available nitrogen from Soil Health Card"
+    },
+    {
+      "name": "Phosphorus_Level",
+      "label": "Available Phosphorus (P)",
+      "type": "number",
+      "min": 5.0,
+      "max": 100.0,
+      "units": "kg/ha",
+      "example": 35.0,
+      "group": "Soil Parameters",
+      "help": "Available phosphorus (P2O5)"
+    },
+    {
+      "name": "Potassium_Level",
+      "label": "Available Potassium (K)",
+      "type": "number",
+      "min": 10.0,
+      "max": 160.0,
+      "units": "kg/ha",
+      "example": 80.0,
+      "group": "Soil Parameters",
+      "help": "Available potash (K2O)"
+    },
+    {
+      "name": "Temperature",
+      "label": "Temperature",
+      "type": "number",
+      "min": 10.0,
+      "max": 48.0,
+      "units": "\u00b0C",
+      "example": 27.5,
+      "group": "Climate & Weather",
+      "help": "Ambient air temperature"
+    },
+    {
+      "name": "Humidity",
+      "label": "Relative Humidity",
+      "type": "number",
+      "min": 15.0,
+      "max": 100.0,
+      "units": "%",
+      "example": 68.0,
+      "group": "Climate & Weather",
+      "help": "Atmospheric relative humidity"
+    },
+    {
+      "name": "Rainfall",
+      "label": "Annual Rainfall",
+      "type": "number",
+      "min": 200.0,
+      "max": 3500.0,
+      "units": "mm",
+      "example": 1150.0,
+      "group": "Climate & Weather",
+      "help": "Expected or historical rainfall"
+    },
+    {
+      "name": "Region",
+      "label": "Agro-Ecological Region",
+      "type": "category",
+      "categories": [
+        "Central",
+        "East",
+        "North",
+        "South",
+        "West"
+      ],
+      "example": "South",
+      "group": "Climate & Weather",
+      "help": "Geographic zone in India"
+    },
+    {
+      "name": "Crop_Type",
+      "label": "Crop Type",
+      "type": "category",
+      "categories": [
+        "Cotton",
+        "Maize",
+        "Potato",
+        "Rice",
+        "Sugarcane",
+        "Tomato",
+        "Wheat"
+      ],
+      "example": "Cotton",
+      "group": "Crop & Field",
+      "help": "Target crop planned"
+    },
+    {
+      "name": "Crop_Growth_Stage",
+      "label": "Crop Growth Stage",
+      "type": "category",
+      "categories": [
+        "Flowering",
+        "Harvest",
+        "Sowing",
+        "Vegetative"
+      ],
+      "example": "Vegetative",
+      "group": "Crop & Field",
+      "help": "Vegetative, Flowering, Harvest, etc."
+    },
+    {
+      "name": "Season",
+      "label": "Cropping Season",
+      "type": "category",
+      "categories": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "example": "Kharif",
+      "group": "Crop & Field",
+      "help": "Kharif, Rabi, Zaid"
+    },
+    {
+      "name": "Irrigation_Type",
+      "label": "Irrigation Source",
+      "type": "category",
+      "categories": [
+        "Canal",
+        "Drip",
+        "Rainfed",
+        "Sprinkler"
+      ],
+      "example": "Canal",
+      "group": "Crop & Field",
+      "help": "Canal, Sprinkler, Drip, Rainfed"
+    },
+    {
+      "name": "Previous_Crop",
+      "label": "Previous Harvested Crop",
+      "type": "category",
+      "categories": [
+        "Cotton",
+        "Maize",
+        "Potato",
+        "Rice",
+        "Sugarcane",
+        "Tomato",
+        "Wheat"
+      ],
+      "example": "Wheat",
+      "group": "Last Season Precedents",
+      "help": "Crop harvested previously in this plot"
+    },
+    {
+      "name": "Fertilizer_Used_Last_Season",
+      "label": "Fertilizer Used Last Season",
+      "type": "number",
+      "min": 0.0,
+      "max": 600.0,
+      "units": "kg/ha",
+      "example": 150.0,
+      "group": "Last Season Precedents",
+      "help": "Quantity of commercial fertilizer applied"
+    },
+    {
+      "name": "Yield_Last_Season",
+      "label": "Yield Last Season",
+      "type": "number",
+      "min": 0.1,
+      "max": 15.0,
+      "units": "Tonnes/ha",
+      "example": 3.8,
+      "group": "Last Season Precedents",
+      "help": "Crop yield achieved in previous season"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: agrismart_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: agrismart
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: agrismart_web
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=agrismart-production-secure-key-2026-replace-in-env
+      - DEBUG=False
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/agrismart
+      - ENABLE_LIVE_MANDI_API=false
+    volumes:
+      - ./logs:/app/logs
+
+volumes:
+  pgdata:

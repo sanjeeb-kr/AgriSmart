@@ -1,0 +1,62 @@
+[
+  {
+    "crop": "Wheat",
+    "next_crops": "Moong, Soyabean, Maize, Cowpea",
+    "reason": "Wheat depletes nitrogen and soil moisture; rotating with nitrogen-fixing legumes (Moong/Cowpea) restores soil fertility and organic matter."
+  },
+  {
+    "crop": "Rice",
+    "next_crops": "Gram (Chickpea), Mustard, Lentils, Linseed",
+    "reason": "Paddy soils lose structure under puddling; winter legumes or deep-rooted mustard break the hardpan and utilize residual moisture."
+  },
+  {
+    "crop": "Cotton",
+    "next_crops": "Groundnut, Sorghum, Wheat, Gram",
+    "reason": "Cotton is a heavy feeder prone to bollworm pest carryover; rotating with legumes or cereals interrupts pest cycles and rebuilds nutrients."
+  },
+  {
+    "crop": "Maize",
+    "next_crops": "Mustard, Wheat, Potato, Chickpea",
+    "reason": "Maize leaves moderate root residue and consumes balanced nutrients; following with cold-season crops preserves crop rotation balance."
+  },
+  {
+    "crop": "Sugarcane",
+    "next_crops": "Green Manure (Dhaincha/Sunn hemp), Rice, Wheat",
+    "reason": "Multi-year ratoon exhausts deep subsoil reserves; green manuring before the next cereal cycle revitalizes soil microbiology."
+  },
+  {
+    "crop": "Potato",
+    "next_crops": "Moong, Maize, Summer Vegetables",
+    "reason": "Residual fertilizer from high-input potato crops provides immediate nutrition for quick-maturing summer pulses."
+  },
+  {
+    "crop": "Soyabean",
+    "next_crops": "Wheat, Chickpea, Mustard",
+    "reason": "Legume nodules leave 20-40 kg N/ha in soil, directly boosting the tillering phase of subsequent winter cereals."
+  },
+  {
+    "crop": "Groundnut",
+    "next_crops": "Wheat, Sorghum, Safflower",
+    "reason": "Groundnut fixes atmospheric nitrogen and reduces weeds; follow-up cereals experience lower weed pressure."
+  },
+  {
+    "crop": "Mustard",
+    "next_crops": "Bajra, Maize, Fodder Cowpea",
+    "reason": "Cruciferous root exudates suppress soil-borne pathogens; next summer/kharif millets benefit from pathogen suppression."
+  },
+  {
+    "crop": "Gram (Chickpea)",
+    "next_crops": "Bajra, Jowar, Sesame, Maize",
+    "reason": "Restores bio-available nitrogen and requires less water, preparing drought-tolerant kharif millets."
+  },
+  {
+    "crop": "Bajra (Pearl Millet)",
+    "next_crops": "Mustard, Gram, Fenugreek",
+    "reason": "Millet extracts micronutrients from deeper layers; alternating with shallow-rooted winter legumes balances the soil profile."
+  },
+  {
+    "crop": "Tur (Arhar)",
+    "next_crops": "Wheat, Fodder Sorghum, Vegetables",
+    "reason": "Deep taproot loosens hard subsoil and massive leaf fall adds rich biomass humus for spring cereals."
+  }
+]

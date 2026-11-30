@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Regional Crop Calendar - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="warm-card p-6 rounded-2xl border border-amber-200/70 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900">Crop Agronomic Calendar</h1>
+        </div>
+        <form action="/calendar" method="GET" class="flex gap-2">
+            <select name="region" onchange="this.form.submit()" class="px-4 py-2 rounded-xl border border-amber-200/80 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                {% for r in regions %}
+                <option value="{{ r }}" {% if selected_region == r %}selected{% endif %}>
+                    {{ r }} {% if r != 'All' %}Region{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- Calendar Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for item in calendar_items %}
+        <div class="warm-card p-6 rounded-3xl border border-amber-200/70 shadow-sm card-hover-lift flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-start mb-2">
+                    <!-- Season Badge with distinct colors (Section 9) -->
+                    {% if item.season == 'Kharif' %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        Kharif (Monsoon)
+                    </span>
+                    {% elif item.season == 'Rabi' %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                        Rabi (Winter)
+                    </span>
+                    {% else %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-amber-900 border border-amber-200">
+                        Zaid (Summer)
+                    </span>
+                    {% endif %}
+                    <span class="text-xs text-gray-400 font-semibold">{{ item.region }} India</span>
+                </div>
+
+                <h3 class="text-xl font-extrabold text-gray-900 mb-4">{{ item.crop }}</h3>
+
+                <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+                    <div class="p-3 rounded-2xl bg-gray-50 border border-amber-200/70">
+                        <span class="text-gray-400 block text-[10px] uppercase font-semibold">Sowing Time</span>
+                        <strong class="text-gray-800">{{ item.sowing_time }}</strong>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-gray-50 border border-amber-200/70">
+                        <span class="text-gray-400 block text-[10px] uppercase font-semibold">Harvest Time</span>
+                        <strong class="text-gray-800">{{ item.harvest_time }}</strong>
+                    </div>
+                </div>
+
+                <div class="text-xs text-gray-600 space-y-1">
+                    <p><span class="text-gray-400">Duration:</span> <strong class="text-gray-800">{{ item.duration_days }} Days</strong></p>
+                    <p><span class="text-gray-400">Best Soil:</span> <strong class="text-gray-800">{{ item.best_soil }}</strong></p>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-3 border-t border-amber-200/70 text-[11px] text-gray-400 italic">
+                Advisory only, confirm with your local Krishi Vigyan Kendra.
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full py-12 text-center text-gray-400">
+            No calendar entries found for this region.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

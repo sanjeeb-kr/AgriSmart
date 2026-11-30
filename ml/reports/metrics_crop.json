@@ -1,0 +1,9 @@
+{
+  "model": "RandomForestClassifier",
+  "random_80_20_accuracy": 16.48,
+  "random_80_20_top3_accuracy": 36.62,
+  "honest_time_split_accuracy": 16.75,
+  "honest_time_split_top3_accuracy": 36.21,
+  "leakage_note": "Weather columns look crop-specific, accuracy may be inflated.",
+  "plain_english": "The model recommends suitable crops based on historical district, season, and climate conditions. The honest time-split score represents real-world performance on future crop seasons."
+}
