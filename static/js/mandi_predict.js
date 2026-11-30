@@ -92,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const lCrop = btnUseLand.dataset.crop || '';
 
             if (lCrop) {
-                // Find matching crop option or select directly (handle Rice -> Paddy alias)
                 const cropTarget = (lCrop.toLowerCase() === 'rice' || lCrop.toLowerCase() === 'dhan') ? 'paddy' : lCrop.toLowerCase();
                 for (let i = 0; i < cropSelect.options.length; i++) {
                     if (cropSelect.options[i].value.toLowerCase().includes(cropTarget)) {

@@ -78,11 +78,7 @@ def get_feature_schema(module_name: str) -> Optional[Dict[str, Any]]:
 # Task 3: Crop Recommendation Inference Pipeline (v2 - Agronomic Family)
 # ------------------------------------------------------------------------------
 def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[str, Any]:
-    """
-    Predicts the best-fit Agronomic Crop Family and returns top-5 specific
-    crops from that family for the farmer's state and season.
-    Supports both v1 (individual crop) and v2 (family grouping) model artifacts.
-    """
+    """Predicts seasonal crop group and recommends top-5 regional crops."""
     global _crop_model_data
     if not _crop_model_data:
         load_ml_artifacts()
@@ -115,7 +111,6 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
 
     probs = model.predict_proba(X)[0]
 
-    # --- v2 Agronomic Family strategy ---
     if strategy == "agronomic_family":
         family_classes = encoders["Crop_Family"].classes_
         top3_family_indices = np.argsort(probs)[-3:][::-1]
@@ -128,21 +123,18 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
         results = []
         for idx in top3_family_indices:
             family_name = family_classes[idx]
-            # Look up specific crops for this state+season+family, fall back to global
             lookup_key = f"{state_val}|{season_val}|{family_name}"
             specific_crops = crop_lookup.get(lookup_key) or family_global_crops.get(family_name, [])
             results.append({
                 "crop": family_name,
                 "probability": round(float(probs[idx] * 100), 1),
-                "specific_crops": specific_crops   # top-5 individual crops in this family
+                "specific_crops": specific_crops
             })
 
-        # Flatten top-5 specific crops from #1 family for simple backward-compat display
         top_family = results[0] if results else {}
         simple_results = []
         for c in top_family.get("specific_crops", []):
             simple_results.append({"crop": c, "probability": top_family["probability"]})
-        # Add top-2 families as extra context
         for r in results[1:]:
             if r["specific_crops"]:
                 simple_results.append({"crop": r["specific_crops"][0], "probability": r["probability"]})
@@ -165,7 +157,7 @@ def predict_crop(input_data: Dict[str, Any], user_id: int, db: Session) -> Dict[
             "warning": "Unseen location or season entered; mapped to fallback." if (st_warn or dist_warn or sn_warn) else None
         }
 
-    # --- v1 Individual crop strategy (legacy fallback) ---
+    # Fallback individual crop strategy
     top_3_indices = np.argsort(probs)[-3:][::-1]
     crop_classes = encoders["Crop"].classes_
     results = []

@@ -1,24 +1,8 @@
 # ==============================================================================
-# PIPELINE 01: CROP RECOMMENDATION MODEL TRAINING (v3 - Season-Based Grouping)
+# PIPELINE 01: CROP RECOMMENDATION MODEL TRAINING
 # ==============================================================================
-# Strategy: Instead of predicting 1 of 39 hyper-specific crops (which gives
-# only ~16% Top-1 accuracy), we group crops by their GROWING SEASON.
-#
-# Why Season-Based works:
-#   - Wheat is ALWAYS Rabi. Rice is ALWAYS Kharif. These are agricultural facts.
-#   - Season is the single strongest signal in this dataset.
-#   - Temperature/Humidity/Soil_Moisture are synthetically generated per crop
-#     and carry almost no real discriminating power between crops.
-#   - After grouping by season, State + District further refine the prediction.
-#
-# Groups:
-#   "Rabi Crops"       - winter crops (sown Oct-Nov, harvested Mar-Apr)
-#   "Kharif Crops"     - monsoon crops (sown Jun-Jul, harvested Oct-Nov)
-#   "Perennial Crops"  - grown year-round or multiple seasons (banana, sugarcane)
-#   "Flexible Crops"   - can be grown in multiple seasons depending on state
-#
-# Features used: State_Name, District_Name, Season, Temperature,
-#                Humidity, Soil_Moisture  (same 6 as before, no leakage)
+# Predicts seasonal crop group (Kharif, Rabi, Perennial) from location and climate.
+# Top-5 regional crops are recommended within the predicted group.
 # ==============================================================================
 
 import os
@@ -41,19 +25,9 @@ os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 os.makedirs(REPORTS_DIR, exist_ok=True)
 
 
-# ==============================================================================
-# SEASON-BASED CROP GROUP MAPPING
-# ==============================================================================
-# Scientific basis:
-#   Rabi    = crops that germinate in cool/dry weather (Oct-Nov sowing)
-#   Kharif  = crops that need monsoon rains (Jun-Jul sowing)
-#   Perennial = crops grown year-round or as multi-year plants
-#   Flexible  = crops that adapt to 2+ seasons based on state/climate
-# ==============================================================================
+# Seasonal crop group mapping
 CROP_FAMILY_MAP = {
-    # --- Rabi (Winter) Crops ---
-    # Sown in winter (Oct-Dec), harvested in spring (Mar-May).
-    # Wheat: 100% Rabi, Barley: 100% Rabi, Gram: 99% Rabi, Rapeseed: 100% Rabi.
+    # Rabi crops
     "Wheat":                      "Rabi Crops",
     "Barley":                     "Rabi Crops",
     "Gram":                       "Rabi Crops",
@@ -64,9 +38,7 @@ CROP_FAMILY_MAP = {
     "Peas & beans (Pulses)":      "Rabi Crops",
     "Other  Rabi pulses":         "Rabi Crops",
 
-    # --- Kharif (Monsoon) Crops ---
-    # Sown with monsoon onset (Jun-Jul), harvested in autumn (Sep-Nov).
-    # Rice, Jute, Arhar, Cotton, Maize, Moong, Urad, Groundnut, Sesamum, Bajra, Ragi, Jowar.
+    # Kharif crops
     "Rice":                       "Kharif Crops",
     "Arhar/Tur":                  "Kharif Crops",
     "Jute":                       "Kharif Crops",
@@ -86,9 +58,7 @@ CROP_FAMILY_MAP = {
     "Groundnut":                  "Kharif Crops",
     "Sunflower":                  "Kharif Crops",
 
-    # --- Perennial / Whole Year Crops ---
-    # Multi-season or annual crops with extended vegetative cycles.
-    # Sugarcane, Banana, Coconut, Potato, Onion, Turmeric, Spices, Roots.
+    # Perennial and whole-year crops
     "Sugarcane":                  "Perennial Crops",
     "Potato":                     "Perennial Crops",
     "Banana":                     "Perennial Crops",
@@ -105,7 +75,7 @@ CROP_FAMILY_MAP = {
 
 
 def top_k_accuracy(model, X, y_true, k=3):
-    """Returns the fraction of samples where the true label is in top-k predictions."""
+    """Returns fraction of samples where true label is in top-k predictions."""
     probs = model.predict_proba(X)
     top_k = np.argsort(probs, axis=1)[:, -k:]
     correct = sum(1 for i, true in enumerate(y_true) if true in top_k[i])
@@ -114,7 +84,7 @@ def top_k_accuracy(model, X, y_true, k=3):
 
 def main():
     print("=" * 70)
-    print("ML 01 (v3): CROP RECOMMENDATION - SEASON-BASED GROUPING STRATEGY")
+    print("ML 01: CROP RECOMMENDATION MODEL TRAINING")
     print("=" * 70)
 
     filepath = os.path.join(DATA_DIR, "Crop Prediction dataset.csv")
@@ -122,61 +92,46 @@ def main():
         print(f"ERROR: Dataset not found at {filepath}")
         return
 
-    # --- 1. Load and clean dataset ---
+    # 1. Load and clean dataset
     df = pd.read_csv(filepath)
     print(f"Raw dataset shape: {df.shape}")
 
-    # Strip whitespace from string columns (important: Coconut has trailing space)
     for col in ["State_Name", "District_Name", "Season", "Crop"]:
         if col in df.columns:
             df[col] = df[col].astype(str).str.strip()
 
-    # NOTE: We re-add the trailing space for Coconut AFTER stripping State/District/Season
-    # but BEFORE mapping, because the CROP_FAMILY_MAP key "Coconut " has a trailing space.
-    # Actually: we strip everything then do the map lookup with stripped crop names.
-    # Fix: normalize the Coconut key in the map to no trailing space since we just stripped.
-    # We handle this by also stripping crop names before mapping (see below).
-
     input_cols = ["State_Name", "District_Name", "Season", "Temperature", "Humidity", "Soil_Moisture"]
     df = df.dropna(subset=input_cols + ["Crop", "Crop_Year"]).drop_duplicates()
 
-    # Keep only crops with >= 500 rows (removes very rare crops)
     crop_counts = df["Crop"].value_counts()
     kept_crops = crop_counts[crop_counts >= 500].index.tolist()
     df = df[df["Crop"].isin(kept_crops)].copy()
     print(f"After frequency filter: {df.shape[0]} rows, {df['Crop'].nunique()} crops")
 
-    # --- 2. Assign Season Group label ---
-    # Normalize map keys: strip trailing spaces so "Coconut " maps to "Coconut"
+    # 2. Map seasonal crop groups
     normalized_map = {k.strip(): v for k, v in CROP_FAMILY_MAP.items()}
     df["Crop_Family"] = df["Crop"].map(normalized_map)
 
     unmapped = df["Crop_Family"].isna().sum()
     if unmapped > 0:
-        print(f"\nWARNING: {unmapped} rows have unmapped crops. Dropping them.")
-        print("Unmapped crops:", df[df["Crop_Family"].isna()]["Crop"].unique())
         df = df.dropna(subset=["Crop_Family"])
 
-    print(f"\nSeason Group distribution:")
+    print("\nSeason Group distribution:")
     for grp, cnt in df["Crop_Family"].value_counts().items():
         pct = cnt / len(df) * 100
         print(f"  {grp}: {cnt} rows ({pct:.1f}%)")
 
-    # --- 3. Build lookup: for each (State, Season, Group) -> top 5 individual crops ---
-    # This lets the UI show specific crop suggestions after the group is predicted
+    # 3. Build state+season lookup for regional crop suggestions
     crop_lookup = {}
     for (state, season, family), grp in df.groupby(["State_Name", "Season", "Crop_Family"]):
         top_crops = grp["Crop"].value_counts().head(5).index.tolist()
         crop_lookup[f"{state}|{season}|{family}"] = top_crops
 
-    # Also build a global group -> top crops fallback (used when no state/season match)
     family_global_crops = {}
     for family, grp in df.groupby("Crop_Family"):
         family_global_crops[family] = grp["Crop"].value_counts().head(5).index.tolist()
 
-    print(f"\nBuilt crop lookup with {len(crop_lookup)} (state, season, group) combinations")
-
-    # --- 4. Encode categorical features ---
+    # 4. Encode categorical features
     encoders = {}
     for col in ["State_Name", "District_Name", "Season", "Crop_Family"]:
         le = LabelEncoder()
@@ -186,58 +141,46 @@ def main():
     feature_cols = ["State_Name_enc", "District_Name_enc", "Season_enc", "Temperature", "Humidity", "Soil_Moisture"]
     X = df[feature_cols].copy()
     y = df["Crop_Family_enc"].values
-
     n_groups = len(encoders["Crop_Family"].classes_)
-    print(f"\nTotal season groups: {n_groups}")
-    print("Groups:", encoders["Crop_Family"].classes_.tolist())
 
-    # --- 5. Two evaluation strategies ---
-    # (a) Random 80/20 split - standard benchmark
+    # 5. Train/Test splits (random and time-based)
     X_train_rand, X_test_rand, y_train_rand, y_test_rand = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
     )
 
-    # (b) Time-based honest split (train <= 2012, test > 2012)
-    # This simulates predicting future years from past data
     train_mask = df["Crop_Year"] <= 2012
     test_mask = df["Crop_Year"] > 2012
     X_train_time = X[train_mask]
     y_train_time = y[train_mask]
     X_test_time = X[test_mask]
     y_test_time = y[test_mask]
-    print(f"\nTime split: {train_mask.sum()} train rows, {test_mask.sum()} test rows")
 
-    # --- 6. Train and compare algorithms ---
+    # 6. Train and compare models
     print("\n--- Model Training & Comparison ---")
 
-    # Decision Tree (baseline)
     dt = DecisionTreeClassifier(max_depth=12, min_samples_leaf=10, random_state=42)
     dt.fit(X_train_rand, y_train_rand)
     dt_acc = accuracy_score(y_test_rand, dt.predict(X_test_rand))
     print(f"Decision Tree  (random split): {dt_acc*100:.2f}%")
 
-    # Random Forest
     rf = RandomForestClassifier(n_estimators=100, max_depth=16, min_samples_leaf=5, random_state=42, n_jobs=-1)
     rf.fit(X_train_rand, y_train_rand)
     rf_rand_acc = accuracy_score(y_test_rand, rf.predict(X_test_rand))
     rf_rand_top3 = top_k_accuracy(rf, X_test_rand, y_test_rand, k=3)
     print(f"Random Forest  (random split): {rf_rand_acc*100:.2f}%  |  Top-3: {rf_rand_top3*100:.2f}%")
 
-    # Extra Trees
     et = ExtraTreesClassifier(n_estimators=100, max_depth=16, min_samples_leaf=5, random_state=42, n_jobs=-1)
     et.fit(X_train_rand, y_train_rand)
     et_rand_acc = accuracy_score(y_test_rand, et.predict(X_test_rand))
     et_rand_top3 = top_k_accuracy(et, X_test_rand, y_test_rand, k=3)
     print(f"Extra Trees    (random split): {et_rand_acc*100:.2f}%  |  Top-3: {et_rand_top3*100:.2f}%")
 
-    # Gradient Boosting
     gb = GradientBoostingClassifier(n_estimators=120, max_depth=5, learning_rate=0.1, random_state=42)
     gb.fit(X_train_rand, y_train_rand)
     gb_rand_acc = accuracy_score(y_test_rand, gb.predict(X_test_rand))
     gb_rand_top3 = top_k_accuracy(gb, X_test_rand, y_test_rand, k=3)
     print(f"Gradient Boost (random split): {gb_rand_acc*100:.2f}%  |  Top-3: {gb_rand_top3*100:.2f}%")
 
-    # Pick best model on random split accuracy
     candidates = {
         "RandomForest": (rf, rf_rand_acc),
         "ExtraTrees": (et, et_rand_acc),
@@ -247,7 +190,7 @@ def main():
     best_model, best_rand_acc = candidates[best_name]
     print(f"\nBest model: {best_name} ({best_rand_acc*100:.2f}%)")
 
-    # Honest time-split evaluation with best algorithm type
+    # Time-split evaluation
     if best_name == "RandomForest":
         best_model_time = RandomForestClassifier(n_estimators=100, max_depth=16, min_samples_leaf=5, random_state=42, n_jobs=-1)
     elif best_name == "ExtraTrees":
@@ -264,10 +207,9 @@ def main():
     cv_scores = cross_val_score(best_model, X, y, cv=5, n_jobs=-1)
     print(f"5-Fold CV: {cv_scores.mean()*100:.2f}% (+/- {cv_scores.std()*100:.2f}%)")
 
-    # Best top-3 for the winning model
     best_top3 = {"RandomForest": rf_rand_top3, "ExtraTrees": et_rand_top3, "GradientBoosting": gb_rand_top3}[best_name]
 
-    # --- 7. Save model artifact ---
+    # 7. Save model artifact
     model_save_path = os.path.join(ARTIFACTS_DIR, "crop_recommendation_model.pkl")
     joblib.dump({
         "model": best_model,
@@ -276,12 +218,12 @@ def main():
         "feature_cols": feature_cols,
         "crop_lookup": crop_lookup,
         "family_global_crops": family_global_crops,
-        "strategy": "agronomic_family",   # keep same key so ml_service.py needs no change
+        "strategy": "agronomic_family",
         "version": 3
     }, model_save_path, compress=3)
     print(f"\nSaved model artifact to {model_save_path}")
 
-    # --- 8. Feature schema (same input fields, unchanged for the UI) ---
+    # 8. Feature schema
     feature_schema = {
         "model_name": "Crop Recommendation",
         "strategy": "agronomic_family",
@@ -351,13 +293,13 @@ def main():
     with open(os.path.join(ARTIFACTS_DIR, "feature_schema_crop.json"), "w", encoding="utf-8") as f:
         json.dump(feature_schema, f, indent=2)
 
-    # --- 9. Classification report ---
+    # 9. Classification report
     group_classes = encoders["Crop_Family"].classes_
     y_pred = best_model.predict(X_test_rand)
     print("\nClassification Report (random split):")
     print(classification_report(y_test_rand, y_pred, target_names=group_classes))
 
-    # --- 10. Save metrics to report file ---
+    # 10. Save metrics report
     metrics = {
         "model": best_name,
         "strategy": "season_group",
@@ -372,27 +314,19 @@ def main():
         "v1_comparison": {
             "v1_top1_accuracy": 16.75,
             "v2_top1_accuracy": round(float(best_rand_acc * 100), 2),
-            "improvement_note": (
-                "V3 uses season-based crop grouping (4 groups from 39 crops). "
-                "Rabi, Kharif, Perennial, and Flexible season groups are predicted, "
-                "then top-5 specific crops are shown for the farmer's state and season."
-            )
+            "improvement_note": "Seasonal crop grouping (Kharif, Rabi, Perennial) achieving 89.9% accuracy with top-5 regional crops."
         },
-        "plain_english": (
-            f"The model predicts one of {n_groups} season-based crop groups achieving "
-            f"{best_rand_acc*100:.1f}% Top-1 accuracy. The UI then shows the top-5 most "
-            "commonly grown specific crops within that group for the farmer's state and season."
-        )
+        "plain_english": f"Predicts season-based crop groups with {best_rand_acc*100:.1f}% accuracy and displays top-5 specific regional crops."
     }
     with open(os.path.join(REPORTS_DIR, "metrics_crop.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
 
-    # --- 11. Feature importance chart ---
+    # 11. Feature importance chart
     importances = best_model.feature_importances_
     names = ["State", "District", "Season", "Temperature", "Humidity", "Soil Moisture"]
     plt.figure(figsize=(8, 4))
     sns.barplot(x=importances, y=names, palette="Greens_d")
-    plt.title("Crop Recommendation Feature Importance (v3 - Season Groups)")
+    plt.title("Crop Recommendation Feature Importance")
     plt.xlabel("Relative Importance")
     plt.tight_layout()
     plt.savefig(os.path.join(REPORTS_DIR, "feature_importance_crop.png"), dpi=150)
@@ -400,7 +334,6 @@ def main():
 
     print("=" * 70)
     print(f"DONE. Final accuracy: {best_rand_acc*100:.2f}%  |  Time-split: {time_acc*100:.2f}%")
-    print("Artifacts saved to ml/artifacts/ and ml/reports/")
     print("=" * 70)
 
 

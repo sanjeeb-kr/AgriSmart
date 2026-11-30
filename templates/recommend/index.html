@@ -410,7 +410,6 @@
                 const container = document.getElementById('crop-cards-container');
                 container.innerHTML = '';
 
-                // v2: Show primary family banner if family strategy is returned
                 if (data.strategy === 'agronomic_family' && data.top_family) {
                     const banner = document.createElement('div');
                     banner.className = "col-span-full p-4 rounded-2xl bg-green-50 border border-green-200 mb-2";
