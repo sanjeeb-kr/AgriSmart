@@ -27,36 +27,39 @@ _yield_model_data = None
 
 
 def load_ml_artifacts():
-    """Loads all model binaries and categorical encoders into memory once at startup."""
+    """Loads model binaries and categorical encoders into memory on demand."""
     global _crop_model_data, _fert_model_data, _yield_model_data
     
-    crop_path = os.path.join(ARTIFACTS_DIR, "crop_recommendation_model.pkl")
-    if os.path.exists(crop_path):
-        try:
-            _crop_model_data = joblib.load(crop_path)
-            logger.info("Loaded Crop Recommendation Model.")
-        except Exception as e:
-            logger.error(f"Failed to load crop model: {e}")
+    if _crop_model_data is None:
+        crop_path = os.path.join(ARTIFACTS_DIR, "crop_recommendation_model.pkl")
+        if os.path.exists(crop_path):
+            try:
+                _crop_model_data = joblib.load(crop_path)
+                logger.info("Loaded Crop Recommendation Model.")
+            except Exception as e:
+                logger.error(f"Failed to load crop model: {e}")
 
-    fert_path = os.path.join(ARTIFACTS_DIR, "fertilizer_recommendation_model.pkl")
-    if os.path.exists(fert_path):
-        try:
-            _fert_model_data = joblib.load(fert_path)
-            logger.info("Loaded Fertilizer Recommendation Model.")
-        except Exception as e:
-            logger.error(f"Failed to load fertilizer model: {e}")
+    if _fert_model_data is None:
+        fert_path = os.path.join(ARTIFACTS_DIR, "fertilizer_recommendation_model.pkl")
+        if os.path.exists(fert_path):
+            try:
+                _fert_model_data = joblib.load(fert_path)
+                logger.info("Loaded Fertilizer Recommendation Model.")
+            except Exception as e:
+                logger.error(f"Failed to load fertilizer model: {e}")
 
-    yield_path = os.path.join(ARTIFACTS_DIR, "yield_prediction_model.pkl")
-    if os.path.exists(yield_path):
-        try:
-            _yield_model_data = joblib.load(yield_path)
-            logger.info("Loaded Crop Yield Prediction Model.")
-        except Exception as e:
-            logger.error(f"Failed to load yield model: {e}")
+    if _yield_model_data is None:
+        yield_path = os.path.join(ARTIFACTS_DIR, "yield_prediction_model.pkl")
+        if os.path.exists(yield_path):
+            try:
+                _yield_model_data = joblib.load(yield_path)
+                logger.info("Loaded Crop Yield Prediction Model.")
+            except Exception as e:
+                logger.error(f"Failed to load yield model: {e}")
 
 
-# Initialize model loading
-load_ml_artifacts()
+# Lazy load models on demand instead of loading everything simultaneously at startup
+# load_ml_artifacts()
 
 
 # ------------------------------------------------------------------------------

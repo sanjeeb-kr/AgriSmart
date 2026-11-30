@@ -16,6 +16,7 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
+# Exclude all large data files (raw datasets and parquet files)
 data/raw/
 *.parquet
-
+data/processed/*.parquet
