@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import distinct
 from app.database import get_db
-from app.models import Location, MandiPrice
+from app.models import Location, MandiPrice, MandiState, MandiDistrict
 
 router = APIRouter(prefix="/api", tags=["locations"])
 
@@ -19,9 +19,13 @@ router = APIRouter(prefix="/api", tags=["locations"])
 # ------------------------------------------------------------------------------
 @router.get("/states")
 def get_states(db: Session = Depends(get_db)):
-    """Returns sorted unique states from the Location master table."""
-    states = db.query(distinct(Location.state)).order_by(Location.state).all()
-    return [s[0] for s in states if s[0]]
+    """Returns sorted unique states from the canonical MandiState master table."""
+    states = [s.name for s in db.query(MandiState).order_by(MandiState.name).all()]
+    if states:
+        return states
+    # Fallback to Location table if MandiState not yet loaded
+    fallback = db.query(distinct(Location.state)).order_by(Location.state).all()
+    return [s[0] for s in fallback if s[0]]
 
 
 # ------------------------------------------------------------------------------
@@ -29,7 +33,20 @@ def get_states(db: Session = Depends(get_db)):
 # ------------------------------------------------------------------------------
 @router.get("/districts")
 def get_districts(state: Optional[str] = Query(None), db: Session = Depends(get_db)):
-    """Returns sorted districts for a chosen state, or all districts if omitted."""
+    """Returns sorted canonical districts for a chosen state from MandiDistrict."""
+    if state and state.lower() != "all" and state.lower() != "all states":
+        state_obj = db.query(MandiState).filter(MandiState.name.ilike(state.strip())).first()
+        if state_obj:
+            d_objs = db.query(MandiDistrict).filter(
+                MandiDistrict.state_id == state_obj.id
+            ).order_by(MandiDistrict.name).all()
+            return [d.name for d in d_objs if d.name]
+
+    # If no state filter or state not found in MandiState, check MandiDistrict or Location
+    all_d = db.query(distinct(MandiDistrict.name)).order_by(MandiDistrict.name).all()
+    if all_d:
+        return [d[0] for d in all_d if d[0]]
+
     query = db.query(distinct(Location.district))
     if state and state.lower() != "all":
         query = query.filter(Location.state.ilike(state.strip()))
